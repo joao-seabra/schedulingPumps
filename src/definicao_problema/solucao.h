@@ -49,6 +49,7 @@ class Solucao{
   public:
     Solucao(Instancia &_inst, int _quant_min = -1, double _penalidade1 = -1, double _penalidade2 = -1, double _penalidade3 = -1, double _alpha = 0.8):
     inst(_inst), penalidade1(_penalidade1), penalidade2(_penalidade2){
+      setQUANT_MIN(_quant_min);
       
       alpha = (_alpha <= 1 && _alpha >= 0) ? _alpha : 0.8;
       beta = 1 - alpha;
@@ -71,7 +72,6 @@ class Solucao{
       if(_quant_min > 60 || _quant_min < 0){
         _quant_min = 60;
       }
-      setQUANT_MIN(_quant_min);
 
       nInterrupcoes = 0;
       zerarVetorSolucao(); //inicializa vetor solução com 0
