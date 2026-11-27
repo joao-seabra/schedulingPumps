@@ -26,7 +26,7 @@ double temperaturaInicial(Instancia &inst, Solucao &s, double beta, double gamma
 
   int aceitos = 0, i, multiplicador;
   
-  double temperaturaInicial = 10;
+  double temperaturaInicial = 0.1;
   double foVizinho, delta, chanceAceitacao;
   
   bool continua = true;

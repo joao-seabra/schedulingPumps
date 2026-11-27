@@ -36,12 +36,12 @@ int main (int argc, char* argv[]) {
   int ils_vezes_max = 5;
   int ils_nivel_max = 8;
 
-  int tamanho_lista_tabu = 7;
+  int tamanho_lista_tabu = 2;
 
   int penalidade1 = -1;
   int penalidade2 = -1;
   double penalidade3 = -1;
-  double tempoMAX = 2.5;
+  double tempoMAX = 2;
   int quant_min = 10;
 
       // Configuração do CLI11
@@ -79,7 +79,7 @@ int main (int argc, char* argv[]) {
     const std::string nomeArquivoConsumo = "Instancia/" + nomeInstancia + "CONSUMO.txt";
 
     Instancia inst = leInstancia(nomeArquivoTWLS, nomeArquivoConsumo);
-    Solucao s(inst, penalidade1, penalidade2, penalidade3, quant_min);
+    Solucao s(inst, penalidade1, penalidade2, penalidade3, quant_min, 0.6);
     
 
     // Inicializa a semente
@@ -95,11 +95,12 @@ int main (int argc, char* argv[]) {
     // "MetaHeurística: 1=Simulated Annealing, 2=Multi start, 3=ILS, 4=Busca Tabu"
 
     double foFinal = s.getFAvaliacao();
+    double tInicial;
     switch (metodoUsado)
     {
     case 1:
-      double tempInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
-      foFinal = simulatedAnnealing(inst, s, alpha, saMax, tempoMAX, tempInicial, tempFinal);
+      tInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
+      foFinal = simulatedAnnealing(inst, s, alpha, saMax, tempoMAX, tInicial, tempFinal);
       break;
     case 2:
       multistart(inst, s, tempoMAX);
@@ -108,7 +109,7 @@ int main (int argc, char* argv[]) {
       ils(inst, s, ils_vezes_max, ils_nivel_max, tempoMAX);
       break;
     case 4:
-      busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
+      busca_tabu(inst, s, (int)(s.getVetorSolucao().size()) / tamanho_lista_tabu, tempoMAX);
       break;
     default:
       break;
