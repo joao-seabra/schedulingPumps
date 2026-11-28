@@ -134,11 +134,11 @@ int main(int argc, char const *argv[]){
           std::cout << "\nSimulated Annealing:\n";
           cron = new Cronometro();
 
-          int saMAX = 800;
-          double tempInicial = temperaturaInicial(inst, s, 1.8, 0.75, saMAX);
+          int saMAX = 900;
+          double tempInicial = temperaturaInicial(inst, s, 1.19, 0.957, saMAX);
           std::cout << std::fixed << std::setprecision(2) 
                     << "\nTemperatura Inicial: " << tempInicial << std::endl;
-          simulatedAnnealing(inst, s, 0.997, saMAX, tempoMAX, tempInicial, 0.002);
+          simulatedAnnealing(inst, s, 0.996, saMAX, tempoMAX, tempInicial, 1e-4);
 
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
@@ -155,7 +155,7 @@ int main(int argc, char const *argv[]){
         std::cout << "\nIterated local search:\n";
         cron = new Cronometro();
 
-        ils(inst, s, 5, 8, tempoMAX);
+        ils(inst, s, 4, 18, tempoMAX);
 
         if(cron != nullptr){
           std::cout << std ::fixed << std::setprecision(8)
@@ -172,7 +172,7 @@ int main(int argc, char const *argv[]){
         std::cout << "\nBusca Tabu:\n";
         cron = new Cronometro();
 
-        int tamanho_lista_tabu = s.getVetorSolucao().size() / 3;
+        int tamanho_lista_tabu = (int) (s.getVetorSolucao().size()) / 3;
         busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
         if(cron != nullptr){
           std::cout << std ::fixed << std::setprecision(8)
