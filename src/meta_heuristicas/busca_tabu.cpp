@@ -38,16 +38,13 @@ bool estaNaListaTabu(int iter, int posicao, int multiplicador,
     return false;
 }
 
-bool criterioAspiracao(const Solucao &sLinha, double foEstrela, const std::deque<uint64_t> listaHash){
-    if(sLinha.getFAvaliacao() < foEstrela - 1e-9) {
-        // subtrair 1e-9 evita aceitar soluções somente por causa de erros de arredondamento 
-        return true; // aceita uma solução melhor
-    }
-    if(std::find(listaHash.begin(), listaHash.end(), hashTabu(sLinha)) == listaHash.end()){
-        // procura hash na lista, se não estiver a solução sLinha é aceita
-        return true;
-    }
-    return false;
+bool criterioAspiracao(double foLinha, double foEstrela){
+    // subtrair 1e-9 evita aceitar soluções somente por causa de erros de arredondamento 
+    return foLinha < foEstrela - 1e-9; // aceita uma solução melhor
+}
+
+bool estaNaListaHash(const Solucao &s, const std::deque<uint64_t> &listaHash){
+    return std::find(listaHash.begin(), listaHash.end(), hashTabu(s)) != listaHash.end();
 }
 
 void atualizaListaTabu(std::vector<tipoTabu> &listaTabu, std::deque<uint64_t> &hash, size_t hashMax, int duracaoTabu, 
@@ -65,7 +62,7 @@ void atualizaListaTabu(std::vector<tipoTabu> &listaTabu, std::deque<uint64_t> &h
 
 double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorMultiplicador, 
                         double foEstrela, int iter, std::vector<tipoTabu> &listaTabu, 
-                        std::deque<uint64_t> listaHash)
+                        std::deque<uint64_t> &listaHash)
 {
     int n = s.getVetorSolucao().size();
     melhorI = 0;
@@ -95,7 +92,8 @@ double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorM
             sLinha.movimento(i, multiplicador);
             foLinha = sLinha.getFAvaliacao();
 
-            if((!estaNaListaTabu(iter, i, multiplicador, listaTabu)) || criterioAspiracao(sLinha, foEstrela, listaHash)){
+            bool proibido = estaNaListaTabu(iter, i, multiplicador, listaTabu) || estaNaListaHash(sLinha, listaHash);
+            if(!proibido || criterioAspiracao(foLinha, foEstrela)){
                 if(foLinha < melhorFo){
                     melhorI = i;
                     melhorMultiplicador = multiplicador;
@@ -117,24 +115,24 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
     double foEstrela = sEstrela.getFAvaliacao();
 
     std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
-    std::deque<uint64_t> hashsVizitados(tamanhoLista);
+    std::deque<uint64_t> hashsVisitados;
 
 
     int iter = 0;
     int duracaoTabu;
     int melhorI, melhorMultiplicador;
     while (cron.segundosDecorridos() < tempoMax){
-        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVizitados);
+        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVisitados);
         
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
             continue; // Reset da lista tabu quando não encontra vizinho válido
         }
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
-        atualizaListaTabu(listaTabu, hashsVizitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
+        atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
         s.movimento(melhorI, melhorMultiplicador);
 
-        if(fo < foEstrela){
+        if(fo < foEstrela - 1e-9){
             foEstrela = fo;
             sEstrela = s;
         }
