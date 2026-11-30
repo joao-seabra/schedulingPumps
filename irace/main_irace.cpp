@@ -80,7 +80,7 @@ int main (int argc, char* argv[]) {
     const std::string nomeArquivoConsumo = "Instancia/" + nomeInstancia + "CONSUMO.txt";
 
     Instancia inst = leInstancia(nomeArquivoTWLS, nomeArquivoConsumo);
-    Solucao s(inst, penalidade1, penalidade2, penalidade3, quant_min, 0.6);
+    Solucao s(inst, quant_min, penalidade1, penalidade2, penalidade3, 0.6);
     double foFinal = s.getFAvaliacao();
     
 
@@ -110,13 +110,13 @@ int main (int argc, char* argv[]) {
       foFinal = simulatedAnnealing(inst, s, alpha, saMax, tempoMAX, tInicial, tempFinal);
       break;
     case 2:
-      multistart(inst, s, tempoMAX);
+      foFinal = multistart(inst, s, tempoMAX);
       break;
     case 3:
-      ils(inst, s, ils_vezes_max, ils_nivel_max, tempoMAX);
+      foFinal = ils(inst, s, ils_vezes_max, ils_nivel_max, tempoMAX);
       break;
     case 4:
-      busca_tabu(inst, s, (int)(s.getVetorSolucao().size()) / tamanho_lista_tabu, tempoMAX);
+      foFinal = busca_tabu(inst, s, (int)(s.getVetorSolucao().size()) / tamanho_lista_tabu, tempoMAX);
       break;
     default:
       break;
