@@ -16,7 +16,7 @@ bool validaSolucao(const Instancia &inst, const Solucao &s){
         nivelReservatorio += inst.bombas.at(bombaAcoplada).getFluxo() * s.getVetorSolucao().at(i + (bombaAcoplada * inst.nHoras));
         
       }
-      if(nivelReservatorio < 0 || nivelReservatorio > r.getVolumeMax()){
+      if(nivelReservatorio < r.getLimInferior() || nivelReservatorio > r.getVolumeMax()){
         return false;
       }
     }
