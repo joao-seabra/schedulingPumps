@@ -26,12 +26,14 @@ class Solucao{
     double penalidade3;
 
     double Fa;
-    double Fb; // constante de normalização
+    double Fb; // constante de normalização para custo de manutenção
+    double Fc; // constante de normalização para as restrições
     double alpha; // peso para o custo de energia
     double beta; // peso para o número de manutenções
 
     double calculaFa(); // Limite para o custo de energia
     double calculaFb(); // limite para o número de switches de bomba
+    double calculaFc(); // Somatório dos volumes dos reservatórios
 
     double compoeFA(double energia, int nInterrupcoes, double excedente, double falta, double variacao);
 
@@ -58,6 +60,7 @@ class Solucao{
       beta = 1 - alpha;
       Fa = calculaFa();
       Fb = calculaFb();
+      Fc = calculaFc();
 
       if(_penalidade1 < -1e-3)
         _penalidade1 = calculaPenalidadeDura();
