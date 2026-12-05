@@ -314,6 +314,10 @@ Solucao& Solucao::operator=(const Solucao& s2) {
     return *this;
 }
 
+bool Solucao::operator==(const Solucao& s2) {
+    return this->vetorSolucao == s2.vetorSolucao;
+}
+
 std::ostream& operator<<(std::ostream& os, const Solucao &s){
   os << "Vetor Solução:" << std::endl;
 

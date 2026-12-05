@@ -97,7 +97,7 @@ class Solucao{
     double getBeta() const { return beta; }
     double getF_a() const { return Fa; }
     double getF_b() const { return Fb; }
-    static double getQUANT_MIN() { return quant_min; }
+    static int getQUANT_MIN() { return quant_min; }
 
     /*
     Métodos para calcular custo, capacidade do reservatorio/viabilidade de dada solução, 
@@ -122,6 +122,7 @@ class Solucao{
 
     friend std::ostream& operator<<(std::ostream& os, const Solucao &s);
     Solucao& operator=(const Solucao& s2);
+    bool operator==(const Solucao& s2);
 
 };
 
