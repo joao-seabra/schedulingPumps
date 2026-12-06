@@ -133,7 +133,6 @@ int main(int argc, char const *argv[]){
 
       case 5: { // Simulated Annealing
           std::cout << "\nSimulated Annealing:\n";
-          cron = new Cronometro();
 
           int saMAX = 1000;
           double alpha = 0.99;
@@ -180,7 +179,6 @@ int main(int argc, char const *argv[]){
 
       case 6: { // ILS
         std::cout << "\nIterated local search:\n";
-        cron = new Cronometro();
 
         int vezesMax = 4;
         int nivelMax = 18;
@@ -220,7 +218,6 @@ int main(int argc, char const *argv[]){
 
       case 7: { // busca tabu 
         std::cout << "\nBusca Tabu:\n";
-        cron = new Cronometro();
 
         int tamanho_lista_tabu = (int) (s.getVetorSolucao().size()) / 2;
         

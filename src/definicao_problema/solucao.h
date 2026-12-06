@@ -40,6 +40,8 @@ class Solucao{
     double calculaCusto(int &nInterrupcoes);
 
     void calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado);
+    void calculaNivelParcial(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado, int HoraDePartida);
+
     double calculaDeltaMovimento(int i, int multiplicador, int &novo_numInterrupcoes, double &novo_custoEnergia);
     double calculaEnergia(int &nInterrupcoes);
     double calculaLambda(int nInterrupcoes);
@@ -49,6 +51,9 @@ class Solucao{
     double calculaPenalidadeDura();
     double calculaPenalidade3();
   public:
+
+    Solucao(const Solucao&) = default;
+
     Solucao(Instancia &_inst, int _quant_min = -1, double _penalidade1 = -1, double _penalidade2 = -1, double _penalidade3 = -1, double _alpha = 0.8):
     inst(_inst), penalidade1(_penalidade1), penalidade2(_penalidade2){
       if(_quant_min > 60 || _quant_min < 0){

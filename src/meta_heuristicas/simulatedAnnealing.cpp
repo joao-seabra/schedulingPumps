@@ -126,22 +126,7 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
   
         if(foVizinho < s.getFAvaliacao()){
           s.movimento(i, multiplicador);
-          bool elite = elites.inserirElite(s);
-          if(!elite){
-              Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
-              if(s.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-                  double fo2 = truncate_path_relink(s2, s, truncate);
-                  elites.inserirElite(s2);
-                  if(sEstrela.getFAvaliacao() - 1e-9 > fo2){
-                      sEstrela = s2; 
-                  }
-              }
-              else{
-                  truncate_path_relink(s, s2, truncate);
-                  elites.inserirElite(s);
-              }
-          }
-
+          
           if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
             sEstrela = s;
           }
@@ -151,21 +136,42 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
           
           aceitacao = realAleatorio(0.0, 1);
           chanceAceitacao = std::exp(-delta/temperatura);
-  
+          
           if(aceitacao < chanceAceitacao){
             s.movimento(i, multiplicador);
           }
         }
+      }
+
+      bool elite = elites.inserirElite(s);
+      if(!elite){
+        Solucao s1 = s;
+        Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+          if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+              double fo2 = truncate_path_relink(s2, s1, truncate);
+              elites.inserirElite(s2);
+              if(sEstrela.getFAvaliacao() - 1e-9 > fo2){
+                sEstrela = s2; 
+              }
+          }
+          else{
+            truncate_path_relink(s1, s2, truncate);
+            elites.inserirElite(s1);
+            if(s1.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+              sEstrela = s1;
+            }
+          }
       }
   
       temperatura *= alpha;
     }
                             
     s = sEstrela;
-    for(Solucao &sElite : elites.listaElite){
+    const std::vector<Solucao> copiaElite = elites.listaElite;
+    for(const Solucao &sElite : copiaElite){
       truncate_path_relink(s, sElite, truncate);
       elites.inserirElite(s);
-      if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+      if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9) {
         sEstrela = s;
       }
     }

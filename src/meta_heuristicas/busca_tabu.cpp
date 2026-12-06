@@ -127,6 +127,7 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
         
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
+            hashsVisitados.clear();
             continue; // Reset da lista tabu quando não encontra vizinho válido
         }
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
@@ -166,6 +167,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
+            hashsVisitados.clear();
             continue; // Reset da lista tabu quando não encontra vizinho válido
         }
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));

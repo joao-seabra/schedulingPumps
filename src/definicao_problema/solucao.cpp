@@ -130,13 +130,16 @@ void Solucao::calculaNivel(double &excedenteEncontrado, double &faltaEncontrada,
   calculaNivel(vetorSolucao, excedenteEncontrado, faltaEncontrada, variacaoDoNivelEncontrado);
 }
 
-void Solucao::calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado){
+void Solucao::calculaNivelParcial(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, 
+    double &variacaoDoNivelEncontrado, int HoraDePartida)
+{
+
   double excessoHora, faltaHora, variacaoDia;
   double totalExcedente = 0, totalFalta = 0, totalVariacao = 0;
   double nivel;
   for(Reservatorio &r : inst.reservatorios){
     nivel = r.getVolumeInicial();
-    for(int i = 0; i < inst.nHoras; i++){
+    for(int i = HoraDePartida; i < inst.nHoras; i++){
       nivel -= r.getConsumo(i);
       for(int bombaAcoplada : r.getBombasAcopladas()){
         nivel += inst.bombas.at(bombaAcoplada).getFluxo() * vetorS.at(i + (bombaAcoplada * inst.nHoras));
@@ -165,6 +168,10 @@ void Solucao::calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado
   variacaoDoNivelEncontrado = totalVariacao;
   excedenteEncontrado = totalExcedente;
   faltaEncontrada = totalFalta;
+}
+
+void Solucao::calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado){
+  calculaNivelParcial(vetorS, excedenteEncontrado, faltaEncontrada, variacaoDoNivelEncontrado, 0);
 }
 
 
@@ -222,7 +229,7 @@ double Solucao::calculaDeltaMovimento(int i, int multiplicador, int &novo_numInt
 
   //calculo das penalizações
   double deltaExcedente = 0, deltaFalta = 0, deltaNivel = 0;
-  calculaNivel(temp, deltaExcedente, deltaFalta, deltaNivel);
+  calculaNivelParcial(temp, deltaExcedente, deltaFalta, deltaNivel, i);
 
   double novaFA = compoeFA(novo_custoEnergia, novo_numInterrupcoes, deltaExcedente, deltaFalta, deltaNivel);
 
@@ -310,6 +317,7 @@ Solucao& Solucao::operator=(const Solucao& s2) {
     this->beta = s2.beta;
     this->Fa = s2.Fa;
     this->Fb = s2.Fb;
+    this->Fc = s2.Fc;
 
     return *this;
 }
