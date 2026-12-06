@@ -119,6 +119,7 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
           
           multistart(inst, s, tempoMAX);
+          // multistartS(inst, s, tempoMAX);
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
                       << "Tempo de execução = " << cron->segundosDecorridos()
@@ -135,10 +136,36 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
 
           int saMAX = 1000;
-          double tempInicial = temperaturaInicial(inst, s, 1.19, 0.05, saMAX);
+          double alpha = 0.99;
+          double tempFinal = 1e-4;
+          double beta = 1.19;
+          double gamma = 0.05;
+          double tempInicial = temperaturaInicial(inst, s, beta, gamma, saMAX);
           std::cout << std::fixed << std::setprecision(2) 
                     << "\nTemperatura Inicial: " << tempInicial << std::endl;
-          simulatedAnnealing(inst, s, 0.99, saMAX, tempoMAX, tempInicial, 1e-4);
+
+          switch (menuPathRelinking()) {
+          case 1: //sem path relinking
+          cron = new Cronometro();
+          
+          simulatedAnnealing(inst, s, alpha, saMAX, tempoMAX, tempInicial, tempFinal);
+
+          
+
+          std::cout << "\nSolucao do simulated annealing sem Path Relinking:\n";
+          break;
+
+          case 2: // com path relinking
+          cron = new Cronometro();
+
+          int tamanhoElite = 6;
+          double truncate = 1.0, idMin = 0.4;
+          simulatedAnnealing_path_relinking(inst, s, alpha, saMAX, tempoMAX, 
+            tempInicial, tempFinal, tamanhoElite, idMin, truncate);
+
+          std::cout << "\nSolucao do simulated annealing com Path Relinking:\n";
+          break;
+        }
 
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
@@ -155,7 +182,30 @@ int main(int argc, char const *argv[]){
         std::cout << "\nIterated local search:\n";
         cron = new Cronometro();
 
-        ils(inst, s, 4, 18, tempoMAX);
+        int vezesMax = 4;
+        int nivelMax = 18;
+        
+
+        switch (menuPathRelinking()) {
+          case 1: //sem path relinking
+          cron = new Cronometro();
+          
+          ils(inst, s, vezesMax, nivelMax, tempoMAX);
+
+          
+          std::cout << "\nSolucao do ILS sem Path Relinking:\n";
+          break;
+
+          case 2: // com path relinking
+          cron = new Cronometro();
+
+          int tamanhoElite = 6;
+          double truncate = 1.0, idMin = 0.4;
+          ils_path_relinking(inst, s, vezesMax, nivelMax, tempoMAX, tamanhoElite, idMin, truncate);
+
+          std::cout << "\nSolucao do ILS com Path Relinking:\n";
+          break;
+        }
 
         if(cron != nullptr){
           std::cout << std ::fixed << std::setprecision(8)
@@ -173,7 +223,29 @@ int main(int argc, char const *argv[]){
         cron = new Cronometro();
 
         int tamanho_lista_tabu = (int) (s.getVetorSolucao().size()) / 2;
-        busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
+        
+        switch (menuPathRelinking()) {
+          case 1: //sem path relinking
+          cron = new Cronometro();
+          
+          busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
+          
+
+          std::cout << "\nSolucao da Busca Tabu sem Path Relinking:\n";
+          break;
+
+          case 2: // com path relinking
+          cron = new Cronometro();
+
+          int tamanhoElite = 5;
+          double truncate = 1.0, idMin = 0.4;
+          busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite,
+                                 idMin, truncate);
+
+          std::cout << "\nSolucao da Busca Tabu com Path Relinking:\n";
+          break;
+        }
+
         if(cron != nullptr){
           std::cout << std ::fixed << std::setprecision(8)
                     << "Tempo de execução = " << cron->segundosDecorridos()
