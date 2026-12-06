@@ -25,15 +25,15 @@ class ElitePathRelink{
     size_t getNumElementos() const { return listaElite.size(); }
 
 
-    bool inserirElite(Instancia &inst, Solucao &s);
+    bool inserirElite(Solucao &s);
     
 };
 
 
-double indiceDiferenca(Instancia &inst, const Solucao &s1, const Solucao &s2);
+double indiceDiferenca(const Solucao &s1, const Solucao &s2);
 
-double truncate_path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGuia, double truncate);
-double reverse_path_relink(Instancia &inst, Solucao &s1, Solucao &s2);
-double forward_path_relink(Instancia &inst, Solucao &s1, Solucao &s2);
+double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double truncate);
+double reverse_path_relink(Solucao &s1, Solucao &s2);
+double forward_path_relink(Solucao &s1, Solucao &s2);
 
 #endif

@@ -10,4 +10,7 @@ double temperaturaInicial(Instancia &inst, Solucao &s, double beta, double gamma
 
 double simulatedAnnealing(Instancia &inst, Solucao &s, double alpha, int saMAX, double tempoMax, double tempInicial, double tempFinal);
 
+double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alpha, int saMAX, 
+        double tempoMax, double tempInicial, double tempFinal,
+        int tamanhoElite, double idMin, double truncate);
 #endif

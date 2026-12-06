@@ -6,5 +6,6 @@ int menuPrincipal();
 
 int menuSolucaoInicial();
 
+int menuPathRelinking();
 
 #endif

@@ -5,7 +5,7 @@
 #include "../utilitarios/aleatorio.h"
 
 
-bool ElitePathRelink::inserirElite(Instancia &inst, Solucao &s){
+bool ElitePathRelink::inserirElite(Solucao &s){
   if(this->getNumElementos() == 0){
     listaElite.push_back(s);
     return true;
@@ -17,7 +17,7 @@ bool ElitePathRelink::inserirElite(Instancia &inst, Solucao &s){
     double ID;
     entra = true;
     for(const Solucao &s2 : listaElite){
-      ID = indiceDiferenca(inst, s, s2);
+      ID = indiceDiferenca(s, s2);
       if(ID < ID_min){
         entra = false;
         break;
@@ -40,9 +40,9 @@ bool ElitePathRelink::inserirElite(Instancia &inst, Solucao &s){
 }
 
 bool ajustaPos(Solucao &sAtual, unsigned short valorAlvo, size_t pos);
-double buscaLocalPathRelink(Instancia &inst, Solucao &s, const std::vector<bool> posProibidas);
+double buscaLocalPathRelink(Solucao &s, const std::vector<bool> posProibidas);
 
-double indiceDiferenca(Instancia &inst, const Solucao &s1, const Solucao &s2){
+double indiceDiferenca(const Solucao &s1, const Solucao &s2){
   size_t tam = s1.getVetorSolucao().size();
   size_t totalPossibilidades = tam * 60;
   double somaDist = 0;
@@ -54,7 +54,7 @@ double indiceDiferenca(Instancia &inst, const Solucao &s1, const Solucao &s2){
   return somaDist / totalPossibilidades;
 }
 
-double truncate_path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGuia, double truncate){
+double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double truncate){
   size_t tam1 = sGuia.getVetorSolucao().size() * truncate;
   size_t tam2 = sGuia.getVetorSolucao().size();
   if(tam2 != sAtual.getVetorSolucao().size()){
@@ -80,7 +80,7 @@ double truncate_path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGu
         ajustaPos(sAtual, valorGuia, j);
         vetorProibicaoAtual.at(j) = true;
         sLinha = sAtual;
-        buscaLocalPathRelink(inst, sLinha, vetorProibicaoAtual);
+        buscaLocalPathRelink(sLinha, vetorProibicaoAtual);
 
         if(sLinha.getFAvaliacao() < sMelhorIter.getFAvaliacao() - 1e-9){
           sMelhorIter = sLinha;
@@ -103,20 +103,20 @@ double truncate_path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGu
   return sAtual.funcaoAvaliacao();
 }
 
-double reverse_path_relink(Instancia &inst, Solucao &s1, Solucao &s2){
+double reverse_path_relink(Solucao &s1, Solucao &s2){
   if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-    return  truncate_path_relink(inst, s2, s1, 1.0);
+    return  truncate_path_relink(s2, s1, 1.0);
   }
      
-  return truncate_path_relink(inst, s1, s2, 1.0);
+  return truncate_path_relink(s1, s2, 1.0);
 }
 
-double forward_path_relink(Instancia &inst, Solucao &s1, Solucao &s2){
+double forward_path_relink(Solucao &s1, Solucao &s2){
   if(s1.getFAvaliacao() < s2.getFAvaliacao() - 1e-9){
-    return  truncate_path_relink(inst, s2, s1, 1.0);
+    return  truncate_path_relink(s2, s1, 1.0);
   }
      
-  return truncate_path_relink(inst, s1, s2, 1.0);
+  return truncate_path_relink(s1, s2, 1.0);
 }
 
 bool ajustaPos(Solucao &sAtual, unsigned short valorAlvo, size_t pos){
@@ -132,7 +132,7 @@ bool ajustaPos(Solucao &sAtual, unsigned short valorAlvo, size_t pos){
   return false;
 }
 
-double vizinhoPathRelink(Instancia &inst, Solucao &s, const std::vector<bool> posProibidas, int &melhorI, int &melhorMultiplicador){
+double vizinhoPathRelink(Solucao &s, const std::vector<bool> posProibidas, int &melhorI, int &melhorMultiplicador){
   int n = s.getVetorSolucao().size();
   melhorI = 0;
   melhorMultiplicador = 0;
@@ -162,7 +162,7 @@ double vizinhoPathRelink(Instancia &inst, Solucao &s, const std::vector<bool> po
 
 }
 
-double buscaLocalPathRelink(Instancia &inst, Solucao &s, const std::vector<bool> posProibidas){
+double buscaLocalPathRelink(Solucao &s, const std::vector<bool> posProibidas){
   double deltaVizinho = 0;
   int melhorI = 0, melhorMultiplicador = 0;
   bool melhorou = false;
@@ -170,7 +170,7 @@ double buscaLocalPathRelink(Instancia &inst, Solucao &s, const std::vector<bool>
   do{
     melhorou = false;
 
-    deltaVizinho = vizinhoPathRelink(inst, s, posProibidas, melhorI, melhorMultiplicador);
+    deltaVizinho = vizinhoPathRelink(s, posProibidas, melhorI, melhorMultiplicador);
     if(deltaVizinho < -1e-9){
       s.movimento(melhorI, melhorMultiplicador);
       melhorou = true;

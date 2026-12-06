@@ -6,6 +6,7 @@ class Instancia;
 
 double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax);
 
+double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax, int tamElite, double ID_min, double truncate);
 
 
 #endif
