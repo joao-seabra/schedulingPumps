@@ -159,7 +159,7 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
 
           int tamanhoElite = 6;
-          double truncate = 1.0, idMin = 0.4;
+          double truncate = 1.0, idMin = 0.3;
           simulatedAnnealing_path_relinking(inst, s, alpha, saMAX, tempoMAX, 
             tempInicial, tempFinal, tamanhoElite, idMin, truncate);
 
@@ -200,7 +200,7 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
 
           int tamanhoElite = 6;
-          double truncate = 1.0, idMin = 0.4;
+          double truncate = 1.0, idMin = 0.3;
           ils_path_relinking(inst, s, vezesMax, nivelMax, tempoMAX, tamanhoElite, idMin, truncate);
 
           std::cout << "\nSolucao do ILS com Path Relinking:\n";
@@ -238,7 +238,7 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
 
           int tamanhoElite = 5;
-          double truncate = 1.0, idMin = 0.4;
+          double truncate = 1.0, idMin = 0.3;
           busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite,
                                  idMin, truncate);
 

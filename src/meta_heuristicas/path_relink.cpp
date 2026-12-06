@@ -4,6 +4,10 @@
 #include "../definicao_problema/solucao.h"
 #include "../utilitarios/aleatorio.h"
 
+#include <algorithm>
+#include <numeric>
+#include <cstdlib>
+
 
 bool ElitePathRelink::inserirElite(Solucao &s){
   if(this->getNumElementos() == 0){
@@ -13,7 +17,8 @@ bool ElitePathRelink::inserirElite(Solucao &s){
   bool entra = false;
   if(listaElite.front().getFAvaliacao() - 1e-9 > s.getFAvaliacao()) entra = true;
 
-  else if(listaElite.back().getFAvaliacao() - 1e-9 > s.getFAvaliacao()){
+
+  else if((this->getNumElementos() < tam_max) || listaElite.back().getFAvaliacao() - 1e-9 > s.getFAvaliacao()){
     double ID;
     entra = true;
     for(const Solucao &s2 : listaElite){
@@ -40,7 +45,7 @@ bool ElitePathRelink::inserirElite(Solucao &s){
 }
 
 bool ajustaPos(Solucao &sAtual, unsigned short valorAlvo, size_t pos);
-double buscaLocalPathRelink(Solucao &s, const std::vector<bool> posProibidas);
+double buscaLocalPathRelink(Solucao &s, const std::vector<bool> &posProibidas);
 
 double indiceDiferenca(const Solucao &s1, const Solucao &s2){
   size_t tam = s1.getVetorSolucao().size();
@@ -62,18 +67,27 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
   }
   
   std::vector<bool> vetorProibicaoAtual(tam2);
-  vetorProibicaoAtual.assign(tam2, false);
+  for(size_t i = 0; i < tam2; i++){
+    if(sAtual.getVetorSolucao().at(i) == sGuia.getVetorSolucao().at(i)){
+      vetorProibicaoAtual.at(i) = true; // se já forem iguais evita testes naquela posição
+    }
+    else{
+      vetorProibicaoAtual.at(i) = false;
+    }
+  }
   
   std::vector<bool> vetorProibicaoMelhor(vetorProibicaoAtual);
   
   Solucao sEstrela = sAtual;
   Solucao sMelhorIter = sAtual;
+  double FoMelhorIter = std::numeric_limits<double>::infinity();
   Solucao sLinha = sAtual;
   
   
   for(size_t i = 0; i < tam1; i++){
-    sMelhorIter.zerarVetorSolucao();
-    for(size_t j = i; j < tam2; j++){
+    double encontrouMelhorIter = false;
+    FoMelhorIter = std::numeric_limits<double>::infinity();
+    for(size_t j = 0; j < tam2; j++){
       if(!vetorProibicaoAtual.at(j)){
         unsigned short valorGuia = sGuia.getVetorSolucao().at(j);
         unsigned short valorAntigo = sAtual.getVetorSolucao().at(j);
@@ -82,8 +96,10 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
         sLinha = sAtual;
         buscaLocalPathRelink(sLinha, vetorProibicaoAtual);
 
-        if(sLinha.getFAvaliacao() < sMelhorIter.getFAvaliacao() - 1e-9){
+        if(sLinha.getFAvaliacao() + 1e-9 < FoMelhorIter){
           sMelhorIter = sLinha;
+          FoMelhorIter = sLinha.getFAvaliacao();
+          encontrouMelhorIter = true;
           vetorProibicaoMelhor = vetorProibicaoAtual;
         }
 
@@ -91,11 +107,13 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
         vetorProibicaoAtual.at(j) = false;
       }
     }
-    sAtual = sMelhorIter;
-    vetorProibicaoAtual = vetorProibicaoMelhor;
-
-    if(sMelhorIter.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
-      sEstrela = sMelhorIter;
+    if(encontrouMelhorIter){
+      sAtual = sMelhorIter;
+      vetorProibicaoAtual = vetorProibicaoMelhor;
+      
+      if(sMelhorIter.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+        sEstrela = sMelhorIter;
+      }
     }
   }
 
@@ -145,7 +163,7 @@ double vizinhoPathRelink(Solucao &s, const std::vector<bool> posProibidas, int &
 
   int multiplicador = 1;
   for(int i = 0; i < n && !melhorou; i++){
-    if(!posProibidas.at(i)){
+    if(!posProibidas.at(ordem[i])){
       for(int j = 0; j < 2 && !melhorou; j++){
         multiplicador *= -1;
         delta = s.calculaDeltaMovimento(ordem[i], multiplicador);
@@ -162,7 +180,7 @@ double vizinhoPathRelink(Solucao &s, const std::vector<bool> posProibidas, int &
 
 }
 
-double buscaLocalPathRelink(Solucao &s, const std::vector<bool> posProibidas){
+double buscaLocalPathRelink(Solucao &s, const std::vector<bool> &posProibidas){
   double deltaVizinho = 0;
   int melhorI = 0, melhorMultiplicador = 0;
   bool melhorou = false;

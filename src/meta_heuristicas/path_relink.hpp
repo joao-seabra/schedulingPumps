@@ -11,7 +11,7 @@ class ElitePathRelink{
   double ID_min;
   size_t tam_max;
   public:
-  ElitePathRelink(size_t _tam_max = 5, double _ID_min = 0.4):
+  ElitePathRelink(size_t _tam_max = 5, double _ID_min = 0.3):
   ID_min(_ID_min), tam_max(_tam_max){}
   
   virtual ~ElitePathRelink(){}

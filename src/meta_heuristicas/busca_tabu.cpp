@@ -184,7 +184,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
                 }
             }
             else{
-                truncate_path_relink(s, s2, truncate);
+                fo = truncate_path_relink(s, s2, truncate);
                 elites.inserirElite(s);
             }
         }
