@@ -2,16 +2,47 @@
 
 #include "../definicao_problema/instancia.h"
 #include "../definicao_problema/solucao.h"
-#include "../refinamento/descida.h"
 #include "../utilitarios/aleatorio.h"
-#include "../utilitarios/cronometro.h"
 
-#include <vector>
+
+bool ElitePathRelink::inserirElite(Instancia &inst, Solucao &s){
+  if(this->getNumElementos() == 0){
+    listaElite.push_back(s);
+    return true;
+  }
+  bool entra = false;
+  if(listaElite.front().getFAvaliacao() - 1e-9 > s.getFAvaliacao()) entra = true;
+
+  else if(listaElite.back().getFAvaliacao() - 1e-9 > s.getFAvaliacao()){
+    double ID;
+    entra = true;
+    for(const Solucao &s2 : listaElite){
+      ID = indiceDiferenca(inst, s, s2);
+      if(ID < ID_min){
+        entra = false;
+        break;
+      }
+    }
+  }
+
+  if(entra){
+    if(this->getNumElementos() >= tam_max){
+      listaElite.pop_back();
+    }
+    listaElite.push_back(s);
+    
+    std::sort(listaElite.begin(), listaElite.end(), [](Solucao &s1, Solucao &s2){
+      return s1.getFAvaliacao() < s2.getFAvaliacao() - 1e-9;
+    });
+  }
+
+  return entra;
+}
 
 bool ajustaPos(Solucao &sAtual, unsigned short valorAlvo, size_t pos);
 double buscaLocalPathRelink(Instancia &inst, Solucao &s, const std::vector<bool> posProibidas);
 
-double indiceDiferenca(Instancia &inst, Solucao &s1, Solucao &s2){
+double indiceDiferenca(Instancia &inst, const Solucao &s1, const Solucao &s2){
   size_t tam = s1.getVetorSolucao().size();
   size_t totalPossibilidades = tam * 60;
   double somaDist = 0;
@@ -23,14 +54,15 @@ double indiceDiferenca(Instancia &inst, Solucao &s1, Solucao &s2){
   return somaDist / totalPossibilidades;
 }
 
-double path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGuia){
-  size_t tam = sGuia.getVetorSolucao().size();
-  if(tam != sAtual.getVetorSolucao().size()){
+double truncate_path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGuia, double truncate){
+  size_t tam1 = sGuia.getVetorSolucao().size() * truncate;
+  size_t tam2 = sGuia.getVetorSolucao().size();
+  if(tam2 != sAtual.getVetorSolucao().size()){
     return sAtual.getFAvaliacao();
   }
   
-  std::vector<bool> vetorProibicaoAtual(tam);
-  vetorProibicaoAtual.assign(tam, false);
+  std::vector<bool> vetorProibicaoAtual(tam2);
+  vetorProibicaoAtual.assign(tam2, false);
   
   std::vector<bool> vetorProibicaoMelhor(vetorProibicaoAtual);
   
@@ -39,9 +71,9 @@ double path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGuia){
   Solucao sLinha = sAtual;
   
   
-  for(size_t i = 0; i < tam; i++){
+  for(size_t i = 0; i < tam1; i++){
     sMelhorIter.zerarVetorSolucao();
-    for(size_t j = i; j < tam; j++){
+    for(size_t j = i; j < tam2; j++){
       if(!vetorProibicaoAtual.at(j)){
         unsigned short valorGuia = sGuia.getVetorSolucao().at(j);
         unsigned short valorAntigo = sAtual.getVetorSolucao().at(j);
@@ -69,6 +101,22 @@ double path_relink(Instancia &inst, Solucao &sAtual, const Solucao &sGuia){
 
   sAtual = sEstrela;
   return sAtual.funcaoAvaliacao();
+}
+
+double reverse_path_relink(Instancia &inst, Solucao &s1, Solucao &s2){
+  if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+    return  truncate_path_relink(inst, s2, s1, 1.0);
+  }
+     
+  return truncate_path_relink(inst, s1, s2, 1.0);
+}
+
+double forward_path_relink(Instancia &inst, Solucao &s1, Solucao &s2){
+  if(s1.getFAvaliacao() < s2.getFAvaliacao() - 1e-9){
+    return  truncate_path_relink(inst, s2, s1, 1.0);
+  }
+     
+  return truncate_path_relink(inst, s1, s2, 1.0);
 }
 
 bool ajustaPos(Solucao &sAtual, unsigned short valorAlvo, size_t pos){
