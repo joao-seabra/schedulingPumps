@@ -47,9 +47,9 @@ class Solucao{
 
 
     static void setQUANT_MIN(int n) {quant_min = n;}
-    double calculaPenalidadeDura();
-    double calculaPenalidade3();
-  public:
+    public:
+    
+
 
     Solucao(const Solucao&) = default;
 
@@ -75,8 +75,8 @@ class Solucao{
       penalidade2 = _penalidade2;
 
       if(_penalidade3 < -1e-3)
-        // _penalidade3 = calculaPenalidadeDura();
-        _penalidade3 = calculaPenalidade3();
+        _penalidade3 = calculaPenalidadeDura();
+        // _penalidade3 = calculaPenalidade3();
       penalidade3 = _penalidade3;
 
 
@@ -110,6 +110,8 @@ class Solucao{
 
     double calculaCusto();
     double funcaoAvaliacao();
+    double calculaPenalidadeDura();
+    double calculaPenalidade3();
 
     void calculaNivel(double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado);
     /*Calcula qual foi o excesso e qual foi a falta do 
