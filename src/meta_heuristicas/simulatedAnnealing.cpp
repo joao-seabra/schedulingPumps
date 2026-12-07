@@ -73,7 +73,7 @@ double simulatedAnnealing(Instancia &inst, Solucao &s, double alpha, int saMAX, 
   
     int i, multiplicador;
     while(temperatura > tempFinal && cron.segundosDecorridos() < tempoMax){
-      for(int iter = 0; iter < saMAX; iter++){
+      for(int iter = 0; iter < saMAX && cron.segundosDecorridos() < tempoMax; iter++){
         foVizinho = vizinhoSimulatedAnnealing(inst, s, i, multiplicador);
   
         if(foVizinho < s.getFAvaliacao()){
@@ -121,7 +121,7 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
   
     int i, multiplicador;
     while(temperatura > tempFinal && cron.segundosDecorridos() < tempoMax){
-      for(int iter = 0; iter < saMAX; iter++){
+      for(int iter = 0; iter < saMAX && cron.segundosDecorridos() < tempoMax; iter++){
         foVizinho = vizinhoSimulatedAnnealing(inst, s, i, multiplicador);
   
         if(foVizinho < s.getFAvaliacao()){

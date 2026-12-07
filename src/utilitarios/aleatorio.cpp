@@ -9,6 +9,9 @@
 // explicitamente.
 
 
+// Única instância do gerador para todo o programa.
+std::mt19937 gerador(std::random_device{}());
+
 void semente(unsigned valor)
 {
     gerador.seed(valor);

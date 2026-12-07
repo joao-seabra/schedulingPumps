@@ -117,6 +117,7 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
 
     std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
     std::deque<uint64_t> hashsVisitados;
+    tamanhoLista = std::max(1, tamanhoLista);
 
 
     int iter = 0;
@@ -156,6 +157,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
 
     std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
     std::deque<uint64_t> hashsVisitados;
+    tamanhoLista = std::max(1, tamanhoLista);
 
     ElitePathRelink elites(tamElite, ID_min);
 
@@ -177,19 +179,26 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         bool elite = elites.inserirElite(s);
         if(!elite){
             Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+            double foPathRelinking;
             if(s.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-                double fo2 = truncate_path_relink(s2, s, truncate);
+                foPathRelinking = truncate_path_relink(s2, s, truncate);
                 elites.inserirElite(s2);
-                if(foEstrela - 1e-9 > fo2){
-                    foEstrela = fo2;
+                if(foEstrela - 1e-9 > foPathRelinking){
+                    foEstrela = foPathRelinking;
                     sEstrela = s2; 
                 }
             }
             else{
-                fo = truncate_path_relink(s, s2, truncate);
+                foPathRelinking = truncate_path_relink(s, s2, truncate);
                 elites.inserirElite(s);
+                if(foEstrela - 1e-9 > foPathRelinking){
+                    foEstrela = foPathRelinking;
+                    sEstrela = s; 
+                }
             }
         }
+        
+        fo = s.getFAvaliacao(); // Atualiza fo caso o s tenha sido alterado no path relinking
 
         if(fo < foEstrela - 1e-9){
             foEstrela = fo;

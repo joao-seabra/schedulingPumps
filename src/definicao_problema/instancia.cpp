@@ -130,7 +130,11 @@ Instancia leInstancia(const std::string &nomeArquivoTWLS, const std::string &nom
   double dado;
   for(int i = 0; i < result.nReservatorios; i++){
     for(int j = 0; j < result.nHoras; j++){
-      arquivoConsumo >> dado;
+      if (!(arquivoConsumo >> dado)) {
+        std::cerr << "Erro ao ler consumo do reservatório "
+              << i << ", hora " << j << std::endl;
+        std::exit(1);
+      }
       result.reservatorios.at(i).adicionarConsumo(dado);
     }
   }

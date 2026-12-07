@@ -1,133 +1,134 @@
 #include <iostream>
+#include <iomanip>
 #include <string>
-#include <vector>
-#include <cstdlib> 
+#include <algorithm>
 #include "CLI11.hpp"
 
 #include "../src/definicao_problema/instancia.h"
 #include "../src/definicao_problema/solucao.h"
 #include "../src/utilitarios/cronometro.h"
-#include "../src/utilitarios/util.h"
 #include "../src/utilitarios/aleatorio.h"
-#include "../src/interfaces/menu.h"
 
 #include "../src/construtivos/construcao.h"
-#include "../src/refinamento/descida.h"
-#include "../src/meta_heuristicas/multiStart.h"
 #include "../src/meta_heuristicas/simulatedAnnealing.h"
 #include "../src/meta_heuristicas/ils.h"
 #include "../src/meta_heuristicas/busca_tabu.h"
 
-int main (int argc, char* argv[]) {
+// Calibracao via irace. Solucao inicial: SEMPRE Bang-Bang.
+// Saida (stdout): somente o custo final, em notacao fixa (sem 'e+06').
+int main(int argc, char* argv[]) {
 
-  CLI::App app{"Sintonia do Simulated Annealing via irace"};
+  CLI::App app{"Sintonia das metaheuristicas de pump scheduling via irace"};
+
   std::string nomeInstancia;
   int seed = 12345;
+  double tempoMax = 5.0;      // limite TOTAL (inclui o calculo da temperatura inicial do SA)
 
-  //parametros a serem tunados
-  int construcao = 2;
-  int metodoUsado = 4;
-  double alpha = 0.996;
-  int saMax = 900;
-  double beta = 1.19;
-  double gamma = 0.957;
+  int metodo = 1;             // 1 = SA, 2 = ILS, 3 = Busca Tabu
+  int usaPR = 0;              // 0 = sem Path Relinking, 1 = com Path Relinking
+
+  // --- Simulated Annealing ---
+  int    saMax = 1000;
+  double alphaSA = 0.99;
   double tempFinal = 1e-4;
-  double tInicial;
+  double beta = 1.19;
+  double gamma = 0.05;
 
-  int ils_vezes_max = 4;
-  int ils_nivel_max = 18;
+  // --- ILS ---
+  int vezesMax = 4;
+  int nivelMax = 18;
 
-  int tamanho_lista_tabu = 3;
+  // --- Busca Tabu ---
+  int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
 
-  int penalidade1 = -1;
-  int penalidade2 = -1;
+  // --- Path Relinking ---
+  int    tamanhoElite = 6;
+  double idMin = 0.3;
+  double truncate = 1.0;
+
+  // --- Funcao objetivo (fixos) ---
+  int    penalidade1 = -1;
+  int    penalidade2 = -1;
   double penalidade3 = -1;
-  double tempoMAX = 2;
-  int quant_min = 10;
+  int    quantMin = 10;
+  double alphaFO = 0.6;
 
-      // Configuração do CLI11
-    app.add_option("-i,--instancia", nomeInstancia, "Nome da instância (ex: T1R2B)")->required();
-    app.add_option("--seed", seed, "Semente aleatória enviada pelo irace");
-    
-    // Configurações do construtivo e do SA
-    app.add_option("--construcao", construcao, "Construtivo: 1=Bang-Bang, 2=Aleatoria");
-    app.add_option("--metodo", metodoUsado, 
-      "MetaHeurística: 1=Simulated Annealing, 2=Multi start, 3=ILS, 4=Busca Tabu");
+  app.add_option("-i,--instancia", nomeInstancia, "Nome da instancia (ex: T1R2B)")->required();
+  app.add_option("--seed", seed, "Semente aleatoria enviada pelo irace");
+  app.add_option("--tempo_max", tempoMax, "Tempo maximo total em segundos");
+  app.add_option("--metodo", metodo, "1=SA, 2=ILS, 3=Busca Tabu");
+  app.add_option("--pr", usaPR, "0=sem Path Relinking, 1=com Path Relinking");
 
-    app.add_option("--alpha", alpha, "Taxa de resfriamento do SA");
-    app.add_option("--samax", saMax, "Número de iterações por temperatura (SAmax)");
-    app.add_option("--beta", beta, "Fator de aquecimento (cálculo Temp Inicial)");
-    app.add_option("--gamma", gamma, "Taxa de aceitação (cálculo Temp Inicial)");
-    app.add_option("--tempfinal", tempFinal, "Temperatura de parada");
-    
-    app.add_option("--ils_vezes_max", ils_vezes_max, "Numero de vezes que o ils se mantem no mesmo nível");
-    app.add_option("--ils_nivel_max", ils_nivel_max, "Nível máximo do ils");
-    
-    app.add_option("--tamanho_lista_tabu", tamanho_lista_tabu, "Tamanho da lista tabu mantida");
+  app.add_option("--samax", saMax, "SAmax");
+  app.add_option("--alpha", alphaSA, "Taxa de resfriamento do SA");
+  app.add_option("--tempfinal", tempFinal, "Temperatura final do SA");
+  app.add_option("--beta", beta, "Fator de aquecimento (temperatura inicial calculada)");
+  app.add_option("--gamma", gamma, "Taxa de aceitacao (temperatura inicial calculada)");
 
+  app.add_option("--vezesmax", vezesMax, "ILS: vezes no mesmo nivel");
+  app.add_option("--nivelmax", nivelMax, "ILS: nivel maximo de perturbacao");
 
-    app.add_option("--penalidade1", penalidade1, "penalidade de excesso");
-    app.add_option("--penalidade2", penalidade2, "penalidade de falta");
-    app.add_option("--penalidade3", penalidade3, "penalidade de variação do nível");
-    app.add_option("--quant_min", quant_min, "quantidade mínima em minutos que uma bomba fica ligada");
-    app.add_option("--tempo_max", tempoMAX, "Critério de parada por tempo (s) para as metaheurísticas");
+  app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
+                 "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
 
-    // Realiza o parse dos argumentos
-    CLI11_PARSE(app, argc, argv);
+  app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
+  app.add_option("--idmin", idMin, "Path Relinking: indice de diferenca minimo");
+  app.add_option("--truncate", truncate, "Path Relinking: fracao do caminho percorrido");
 
-    // Carrega a instância (mantendo a lógica original do seu código de concatenar pastas)
-    const std::string nomeArquivoTWLS = "Instancia/" + nomeInstancia + ".txt";
-    const std::string nomeArquivoConsumo = "Instancia/" + nomeInstancia + "CONSUMO.txt";
+  app.add_option("--penalidade1", penalidade1, "penalidade de excesso");
+  app.add_option("--penalidade2", penalidade2, "penalidade de falta");
+  app.add_option("--penalidade3", penalidade3, "penalidade de variacao do nivel");
+  app.add_option("--quant_min", quantMin, "minutos minimos por movimento");
 
-    Instancia inst = leInstancia(nomeArquivoTWLS, nomeArquivoConsumo);
-    Solucao s(inst, quant_min, penalidade1, penalidade2, penalidade3, 0.6);
-    double foFinal = s.getFAvaliacao();
-    
+  CLI11_PARSE(app, argc, argv);
 
-    // Inicializa a semente
-    semente(seed);
+  const std::string arqTWLS = "Instancia/" + nomeInstancia + ".txt";
+  const std::string arqConsumo = "Instancia/" + nomeInstancia + "CONSUMO.txt";
 
-    // 1. Fase de Construção Inicial
-    if (construcao == 1) {
-      solucaoBangBang(inst, s);
-    } 
-    else if(construcao == 2) {
-      solucaoBangBang(inst, s);
-      saMax = 700;
-      tInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
-      foFinal = simulatedAnnealing(inst, s, alpha, saMax, 0.2, tInicial, tempFinal);
+  Instancia inst = leInstancia(arqTWLS, arqConsumo);
+  Solucao s(inst, quantMin, penalidade1, penalidade2, penalidade3, alphaFO);
+
+  semente(seed);
+
+  // Construtivo: Bang-Bang (fixo)
+  solucaoBangBang(inst, s);
+  const double foBangBang = s.getFAvaliacao();
+
+  double foFinal = foBangBang;
+  const int tamTabu = std::max(1, (int)(s.getVetorSolucao().size()) / std::max(1, tamanhoListaTabuDen));
+
+  switch (metodo) {
+    case 1: { // Simulated Annealing
+      Cronometro cron; // o calculo de T0 conta no limite de tempo
+      double tInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
+      tInicial = std::max(tInicial, tempFinal * 1.0001); // evita laco vazio
+
+      const double restante = std::max(0.0, tempoMax - cron.segundosDecorridos());
+      if (usaPR)
+        foFinal = simulatedAnnealing_path_relinking(inst, s, alphaSA, saMax, restante,
+                    tInicial, tempFinal, tamanhoElite, idMin, truncate);
+      else
+        foFinal = simulatedAnnealing(inst, s, alphaSA, saMax, restante, tInicial, tempFinal);
+      break;
     }
-    else{
-      solucaoAleatoria(inst, s);
-    }
-    // 2. Escolha da metaHeuristica
-    // "MetaHeurística: 1=Simulated Annealing, 2=Multi start, 3=ILS, 4=Busca Tabu"
-
-    switch (metodoUsado)
-    {
-    case 1:
-      tInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
-      foFinal = simulatedAnnealing(inst, s, alpha, saMax, tempoMAX, tInicial, tempFinal);
+    case 2: // ILS
+      if (usaPR)
+        foFinal = ils_path_relinking(inst, s, vezesMax, nivelMax, tempoMax,
+                    tamanhoElite, idMin, truncate);
+      else
+        foFinal = ils(inst, s, vezesMax, nivelMax, tempoMax);
       break;
-    case 2:
-      foFinal = multistart(inst, s, tempoMAX);
-      break;
-    case 3:
-      foFinal = ils(inst, s, ils_vezes_max, ils_nivel_max, tempoMAX);
-      break;
-    case 4:
-      foFinal = busca_tabu(inst, s, (int)(s.getVetorSolucao().size()) / tamanho_lista_tabu, tempoMAX);
+    case 3: // Busca Tabu
+      if (usaPR)
+        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate);
+      else
+        foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
     default:
       break;
-    }
+  }
 
-    // 3. RETORNO OBRIGATÓRIO PARA O IRACE
-    // NENHUM outro std::cout deve ocorrer antes desta linha
-    std::cout << foFinal << std::endl;
-
-
-
+  // UNICA saida em stdout: custo em notacao fixa
+  std::cout << std::fixed << std::setprecision(6) << foFinal << std::endl;
   return 0;
 }
-

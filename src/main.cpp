@@ -135,7 +135,7 @@ int main(int argc, char const *argv[]){
           std::cout << "\nSimulated Annealing:\n";
 
           int saMAX = 1000;
-          double alpha = 0.99;
+          double alphaSA = 0.99;
           double tempFinal = 1e-4;
           double beta = 1.19;
           double gamma = 0.05;
@@ -147,7 +147,7 @@ int main(int argc, char const *argv[]){
           case 1: //sem path relinking
           cron = new Cronometro();
           
-          simulatedAnnealing(inst, s, alpha, saMAX, tempoMAX, tempInicial, tempFinal);
+          simulatedAnnealing(inst, s, alphaSA, saMAX, tempoMAX, tempInicial, tempFinal);
 
           
 
@@ -159,7 +159,7 @@ int main(int argc, char const *argv[]){
 
           int tamanhoElite = 6;
           double truncate = 1.0, idMin = 0.3;
-          simulatedAnnealing_path_relinking(inst, s, alpha, saMAX, tempoMAX, 
+          simulatedAnnealing_path_relinking(inst, s, alphaSA, saMAX, tempoMAX, 
             tempInicial, tempFinal, tamanhoElite, idMin, truncate);
 
           std::cout << "\nSolucao do simulated annealing com Path Relinking:\n";
