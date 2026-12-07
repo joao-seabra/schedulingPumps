@@ -148,14 +148,14 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
         Solucao s1 = s;
         Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
           if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-              double fo2 = truncate_path_relink(s2, s1, truncate);
+              double fo2 = truncate_path_relink(s2, s1, truncate, cron, tempoMax);
               elites.inserirElite(s2);
               if(sEstrela.getFAvaliacao() - 1e-9 > fo2){
                 sEstrela = s2; 
               }
           }
           else{
-            truncate_path_relink(s1, s2, truncate);
+            truncate_path_relink(s1, s2, truncate, cron, tempoMax);
             elites.inserirElite(s1);
             if(s1.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
               sEstrela = s1;
@@ -169,7 +169,7 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
     s = sEstrela;
     const std::vector<Solucao> copiaElite = elites.listaElite;
     for(const Solucao &sElite : copiaElite){
-      truncate_path_relink(s, sElite, truncate);
+      truncate_path_relink(s, sElite, truncate, cron, tempoMax);
       elites.inserirElite(s);
       if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9) {
         sEstrela = s;
