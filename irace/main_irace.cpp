@@ -25,23 +25,24 @@ int main (int argc, char* argv[]) {
   int seed = 12345;
 
   //parametros a serem tunados
-  int construcao = 1;
-  int metodoUsado = 1;
-  double alpha = 0.99;
-  int saMax = 100;
-  double beta = 1.1;
-  double gamma = 0.95;
-  double tempFinal = 0.01;
+  int construcao = 2;
+  int metodoUsado = 4;
+  double alpha = 0.996;
+  int saMax = 900;
+  double beta = 1.19;
+  double gamma = 0.957;
+  double tempFinal = 1e-4;
+  double tInicial;
 
-  int ils_vezes_max = 5;
-  int ils_nivel_max = 8;
+  int ils_vezes_max = 4;
+  int ils_nivel_max = 18;
 
-  int tamanho_lista_tabu = 7;
+  int tamanho_lista_tabu = 3;
 
   int penalidade1 = -1;
   int penalidade2 = -1;
   double penalidade3 = -1;
-  double tempoMAX = 2.5;
+  double tempoMAX = 2;
   int quant_min = 10;
 
       // Configuração do CLI11
@@ -79,36 +80,43 @@ int main (int argc, char* argv[]) {
     const std::string nomeArquivoConsumo = "Instancia/" + nomeInstancia + "CONSUMO.txt";
 
     Instancia inst = leInstancia(nomeArquivoTWLS, nomeArquivoConsumo);
-    Solucao s(inst, penalidade1, penalidade2, penalidade3, quant_min);
+    Solucao s(inst, quant_min, penalidade1, penalidade2, penalidade3, 0.6);
+    double foFinal = s.getFAvaliacao();
     
 
     // Inicializa a semente
     semente(seed);
 
-    // 1. Fase de Construção Inicial (Apenas determinísticas puras ou totalmente aleatória)
+    // 1. Fase de Construção Inicial
     if (construcao == 1) {
       solucaoBangBang(inst, s);
-    } else {
+    } 
+    else if(construcao == 2) {
+      solucaoBangBang(inst, s);
+      saMax = 700;
+      tInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
+      foFinal = simulatedAnnealing(inst, s, alpha, saMax, 0.2, tInicial, tempFinal);
+    }
+    else{
       solucaoAleatoria(inst, s);
     }
     // 2. Escolha da metaHeuristica
     // "MetaHeurística: 1=Simulated Annealing, 2=Multi start, 3=ILS, 4=Busca Tabu"
 
-    double foFinal = s.getFAvaliacao();
     switch (metodoUsado)
     {
     case 1:
-      double tempInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
-      foFinal = simulatedAnnealing(inst, s, alpha, saMax, tempoMAX, tempInicial, tempFinal);
+      tInicial = temperaturaInicial(inst, s, beta, gamma, saMax);
+      foFinal = simulatedAnnealing(inst, s, alpha, saMax, tempoMAX, tInicial, tempFinal);
       break;
     case 2:
-      multistart(inst, s, tempoMAX);
+      foFinal = multistart(inst, s, tempoMAX);
       break;
     case 3:
-      ils(inst, s, ils_vezes_max, ils_nivel_max, tempoMAX);
+      foFinal = ils(inst, s, ils_vezes_max, ils_nivel_max, tempoMAX);
       break;
     case 4:
-      busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
+      foFinal = busca_tabu(inst, s, (int)(s.getVetorSolucao().size()) / tamanho_lista_tabu, tempoMAX);
       break;
     default:
       break;

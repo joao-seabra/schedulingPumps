@@ -24,11 +24,12 @@ void imprimeSolucao(const Instancia &inst, Solucao &s);
 int main(int argc, char const *argv[]){
   semente(1000);
 
-  const double tempoMAX = 30; //tempo máximo para cada metaheurística em segundos
+  const double tempoMAX = 5; //tempo máximo para cada metaheurística em segundos
 
   const double penalidade1 = -1;
   const double penalidade2 = -1;
   const double penalidade3 = -1;
+  const double alpha = 0.6;
 
   const int quant_min = 10;
   
@@ -41,7 +42,7 @@ int main(int argc, char const *argv[]){
   } 
 
   Instancia inst = leInstancia(nomeArquivoTWLS, nomeArquivoConsumo);
-  Solucao s(inst, quant_min, penalidade1, penalidade2, penalidade3);
+  Solucao s(inst, quant_min, penalidade1, penalidade2, penalidade3, alpha);
 
   std::cout << "\nInstância:\n" << inst << std::endl;
   std::cout << "\nSolução:\n";
@@ -118,6 +119,7 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
           
           multistart(inst, s, tempoMAX);
+          // multistartS(inst, s, tempoMAX);
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
                       << "Tempo de execução = " << cron->segundosDecorridos()
@@ -131,13 +133,38 @@ int main(int argc, char const *argv[]){
 
       case 5: { // Simulated Annealing
           std::cout << "\nSimulated Annealing:\n";
-          cron = new Cronometro();
 
-          int saMAX = 800;
-          double tempInicial = temperaturaInicial(inst, s, 1.8, 0.75, saMAX);
+          int saMAX = 1000;
+          double alpha = 0.99;
+          double tempFinal = 1e-4;
+          double beta = 1.19;
+          double gamma = 0.05;
+          double tempInicial = temperaturaInicial(inst, s, beta, gamma, saMAX);
           std::cout << std::fixed << std::setprecision(2) 
                     << "\nTemperatura Inicial: " << tempInicial << std::endl;
-          simulatedAnnealing(inst, s, 0.997, saMAX, tempoMAX, tempInicial, 0.002);
+
+          switch (menuPathRelinking()) {
+          case 1: //sem path relinking
+          cron = new Cronometro();
+          
+          simulatedAnnealing(inst, s, alpha, saMAX, tempoMAX, tempInicial, tempFinal);
+
+          
+
+          std::cout << "\nSolucao do simulated annealing sem Path Relinking:\n";
+          break;
+
+          case 2: // com path relinking
+          cron = new Cronometro();
+
+          int tamanhoElite = 6;
+          double truncate = 1.0, idMin = 0.3;
+          simulatedAnnealing_path_relinking(inst, s, alpha, saMAX, tempoMAX, 
+            tempInicial, tempFinal, tamanhoElite, idMin, truncate);
+
+          std::cout << "\nSolucao do simulated annealing com Path Relinking:\n";
+          break;
+        }
 
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
@@ -152,9 +179,31 @@ int main(int argc, char const *argv[]){
 
       case 6: { // ILS
         std::cout << "\nIterated local search:\n";
-        cron = new Cronometro();
 
-        ils(inst, s, 5, 8, tempoMAX);
+        int vezesMax = 4;
+        int nivelMax = 18;
+        
+
+        switch (menuPathRelinking()) {
+          case 1: //sem path relinking
+          cron = new Cronometro();
+          
+          ils(inst, s, vezesMax, nivelMax, tempoMAX);
+
+          
+          std::cout << "\nSolucao do ILS sem Path Relinking:\n";
+          break;
+
+          case 2: // com path relinking
+          cron = new Cronometro();
+
+          int tamanhoElite = 6;
+          double truncate = 1.0, idMin = 0.3;
+          ils_path_relinking(inst, s, vezesMax, nivelMax, tempoMAX, tamanhoElite, idMin, truncate);
+
+          std::cout << "\nSolucao do ILS com Path Relinking:\n";
+          break;
+        }
 
         if(cron != nullptr){
           std::cout << std ::fixed << std::setprecision(8)
@@ -169,10 +218,31 @@ int main(int argc, char const *argv[]){
 
       case 7: { // busca tabu 
         std::cout << "\nBusca Tabu:\n";
-        cron = new Cronometro();
 
-        int tamanho_lista_tabu = s.getVetorSolucao().size() / 3;
-        busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
+        int tamanho_lista_tabu = (int) (s.getVetorSolucao().size()) / 2;
+        
+        switch (menuPathRelinking()) {
+          case 1: //sem path relinking
+          cron = new Cronometro();
+          
+          busca_tabu(inst, s, tamanho_lista_tabu, tempoMAX);
+          
+
+          std::cout << "\nSolucao da Busca Tabu sem Path Relinking:\n";
+          break;
+
+          case 2: // com path relinking
+          cron = new Cronometro();
+
+          int tamanhoElite = 5;
+          double truncate = 1.0, idMin = 0.3;
+          busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite,
+                                 idMin, truncate);
+
+          std::cout << "\nSolucao da Busca Tabu com Path Relinking:\n";
+          break;
+        }
+
         if(cron != nullptr){
           std::cout << std ::fixed << std::setprecision(8)
                     << "Tempo de execução = " << cron->segundosDecorridos()
@@ -213,9 +283,11 @@ int main(int argc, char const *argv[]){
 void imprimeSolucao(const Instancia &inst, Solucao &s){
   double falta, excedente, variacaoNivel;
   s.calculaNivel(excedente, falta, variacaoNivel);
-  std::cout << std::fixed << std::setprecision(2);
+  std::cout << std::fixed << std::setprecision(3);
   std::cout << s << std::endl;
   std::cout << "\nCusto de energia elétrica de s:" << s.getCustoEnergia() << std::endl;
+  std::cout << "\nPeso do Custo de energia elétrica de s:" << s.getAlpha() << std::endl;
+  std::cout << "\nPeso do Custo de manutenção de s:" << s.getBeta() << std::endl;
   std::cout << "\nExcedente de s:" << excedente << std::endl;
   std::cout << "\nPenalidade por excedente de s:" << s.getPenalidade1() << std::endl;
   std::cout << "\nFalta de s:" << falta << std::endl;

@@ -16,7 +16,7 @@ bool validaSolucao(const Instancia &inst, const Solucao &s){
         nivelReservatorio += inst.bombas.at(bombaAcoplada).getFluxo() * s.getVetorSolucao().at(i + (bombaAcoplada * inst.nHoras));
         
       }
-      if(nivelReservatorio < 0 || nivelReservatorio > r.getVolumeMax()){
+      if(nivelReservatorio < r.getLimInferior() - 1e-3 || nivelReservatorio > r.getVolumeMax() + 1e-3){
         return false;
       }
     }
@@ -40,7 +40,7 @@ bool validaEImprimeSolucao(const Instancia &inst, const Solucao &s){
         nivelReservatorio += inst.bombas.at(bombaAcoplada).getFluxo() * s.getVetorSolucao().at(i + (bombaAcoplada * inst.nHoras));
       }
       std::cout << std::setw(2) << i << "   | " << nivelReservatorio << "\n";
-      if(nivelReservatorio < 0 || nivelReservatorio > r.getVolumeMax()){
+      if(nivelReservatorio < r.getLimInferior() || nivelReservatorio > r.getVolumeMax()){
         result = false;
         horaInvalida = i;
       }

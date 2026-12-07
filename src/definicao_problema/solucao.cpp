@@ -110,13 +110,18 @@ double Solucao::calculaLambda(int nInterrupcoes){
   return (double) 1 - 0.00036 * (nInterrupcoes * nInterrupcoes) - 0.0122 * nInterrupcoes;
 }
 
+double Solucao::compoeFA(double energia, int nInterrupcoes, double excedente, double falta, double variacao){
+  // Fa(s) montada
+  // Fa divite no final para manter a escala
+  return (alpha * energia / Fa) + (beta  * nInterrupcoes / Fb ) + (penalidade1 * excedente + penalidade2 * falta + penalidade3 * variacao) / Fa * Fc;
+}
+
 double Solucao::funcaoAvaliacao(){
   custoEnergia = calculaEnergia(nInterrupcoes);
   double excedente, falta, variacaoNivel;
   calculaNivel(excedente, falta, variacaoNivel);
 
-  fAvaliacao = (custoEnergia / calculaLambda(nInterrupcoes)) + 
-  penalidade1 * excedente + penalidade2 * falta + penalidade3 * variacaoNivel;
+  fAvaliacao = compoeFA(custoEnergia, nInterrupcoes, excedente, falta, variacaoNivel);
 
   return fAvaliacao;
 }
@@ -125,13 +130,16 @@ void Solucao::calculaNivel(double &excedenteEncontrado, double &faltaEncontrada,
   calculaNivel(vetorSolucao, excedenteEncontrado, faltaEncontrada, variacaoDoNivelEncontrado);
 }
 
-void Solucao::calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado){
+void Solucao::calculaNivelParcial(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, 
+    double &variacaoDoNivelEncontrado, int HoraDePartida)
+{
+
   double excessoHora, faltaHora, variacaoDia;
   double totalExcedente = 0, totalFalta = 0, totalVariacao = 0;
   double nivel;
   for(Reservatorio &r : inst.reservatorios){
     nivel = r.getVolumeInicial();
-    for(int i = 0; i < inst.nHoras; i++){
+    for(int i = HoraDePartida; i < inst.nHoras; i++){
       nivel -= r.getConsumo(i);
       for(int bombaAcoplada : r.getBombasAcopladas()){
         nivel += inst.bombas.at(bombaAcoplada).getFluxo() * vetorS.at(i + (bombaAcoplada * inst.nHoras));
@@ -160,6 +168,10 @@ void Solucao::calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado
   variacaoDoNivelEncontrado = totalVariacao;
   excedenteEncontrado = totalExcedente;
   faltaEncontrada = totalFalta;
+}
+
+void Solucao::calculaNivel(TipoVetorSolucao &vetorS, double &excedenteEncontrado, double &faltaEncontrada, double &variacaoDoNivelEncontrado){
+  calculaNivelParcial(vetorS, excedenteEncontrado, faltaEncontrada, variacaoDoNivelEncontrado, 0);
 }
 
 
@@ -217,10 +229,9 @@ double Solucao::calculaDeltaMovimento(int i, int multiplicador, int &novo_numInt
 
   //calculo das penalizações
   double deltaExcedente = 0, deltaFalta = 0, deltaNivel = 0;
-  calculaNivel(temp, deltaExcedente, deltaFalta, deltaNivel);
+  calculaNivelParcial(temp, deltaExcedente, deltaFalta, deltaNivel, i);
 
-  double novaFA = novo_custoEnergia / calculaLambda(novo_numInterrupcoes) 
-      + deltaExcedente * penalidade1 + deltaFalta * penalidade2 + deltaNivel * penalidade3;
+  double novaFA = compoeFA(novo_custoEnergia, novo_numInterrupcoes, deltaExcedente, deltaFalta, deltaNivel);
 
   return novaFA - fAvaliacao;
 
@@ -252,11 +263,33 @@ double Solucao::calculaPenalidadeDura(){
   double custoTotal = 0;
   for(const Bomba &b:inst.bombas){
     // custo de todas as bombas ficarem ligadas por 24 horas em horário de pico
-    custoTotal += calculaCustoEnergiaInstantaneo(b, inst.tarifaPico) * 60 * 24;
+    custoTotal += calculaCustoEnergiaInstantaneo(b, inst.tarifaPico) * 60 * inst.nHoras;
   }
   return custoTotal;
 }
 
+double Solucao::calculaFa(){
+  double custoTotal = 0;
+  for(int i = 0; i < inst.nHoras; i++){
+    for(const Bomba &b:inst.bombas){
+      // custo de todas as bombas ficarem ligadas por 24 horas
+      custoTotal += calculaCustoEnergiaInstantaneo(b, inst.tarifaPorHora.at(i)) * 60;
+    }
+  }
+  return custoTotal;
+}
+
+double Solucao::calculaFb(){
+  return 2 * (inst.nHoras - 2) * inst.nBombas; // Máximo estimado de liga/desliga
+}
+
+double Solucao::calculaFc(){
+  double soma = 0;
+  for(const Reservatorio &r : inst.reservatorios){
+    soma += r.getVolumeMax();
+  }
+  return soma;
+}
 
 double Solucao::calculaPenalidade3(){
   double media = 0;
@@ -280,8 +313,17 @@ Solucao& Solucao::operator=(const Solucao& s2) {
     this->penalidade1 = s2.penalidade1;
     this->penalidade2 = s2.penalidade2;
     this->penalidade3 = s2.penalidade3;
+    this->alpha = s2.alpha;
+    this->beta = s2.beta;
+    this->Fa = s2.Fa;
+    this->Fb = s2.Fb;
+    this->Fc = s2.Fc;
 
     return *this;
+}
+
+bool Solucao::operator==(const Solucao& s2) {
+    return this->vetorSolucao == s2.vetorSolucao;
 }
 
 std::ostream& operator<<(std::ostream& os, const Solucao &s){

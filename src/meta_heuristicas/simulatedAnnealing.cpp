@@ -6,6 +6,7 @@
 #include "../definicao_problema/solucao.h"
 #include "../utilitarios/aleatorio.h"
 #include "../utilitarios/cronometro.h"
+#include "path_relink.hpp"
 
 double vizinhoSimulatedAnnealing(Instancia &inst, Solucao &s, int &i, int &multiplicador);
 
@@ -26,7 +27,7 @@ double temperaturaInicial(Instancia &inst, Solucao &s, double beta, double gamma
 
   int aceitos = 0, i, multiplicador;
   
-  double temperaturaInicial = 10;
+  double temperaturaInicial = 0.1;
   double foVizinho, delta, chanceAceitacao;
   
   bool continua = true;
@@ -98,6 +99,84 @@ double simulatedAnnealing(Instancia &inst, Solucao &s, double alpha, int saMAX, 
                             
     s = sEstrela;
 
+  }
+
+  return s.funcaoAvaliacao();
+
+}
+
+double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alpha, int saMAX, 
+        double tempoMax, double tempInicial, double tempFinal,
+        int tamanhoElite, double idMin, double truncate)
+{
+  Cronometro cron;
+  ElitePathRelink elites(tamanhoElite, idMin);
+  while(cron.segundosDecorridos() <= tempoMax){
+    Solucao sEstrela = s;
+    
+    double temperatura = tempInicial;
+  
+    double chanceAceitacao, aceitacao, delta;
+    double foVizinho = s.getFAvaliacao();
+  
+    int i, multiplicador;
+    while(temperatura > tempFinal && cron.segundosDecorridos() < tempoMax){
+      for(int iter = 0; iter < saMAX; iter++){
+        foVizinho = vizinhoSimulatedAnnealing(inst, s, i, multiplicador);
+  
+        if(foVizinho < s.getFAvaliacao()){
+          s.movimento(i, multiplicador);
+          
+          if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+            sEstrela = s;
+          }
+        }
+        else{
+          delta = foVizinho - s.getFAvaliacao();
+          
+          aceitacao = realAleatorio(0.0, 1);
+          chanceAceitacao = std::exp(-delta/temperatura);
+          
+          if(aceitacao < chanceAceitacao){
+            s.movimento(i, multiplicador);
+          }
+        }
+      }
+
+      bool elite = elites.inserirElite(s);
+      if(!elite){
+        Solucao s1 = s;
+        Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+          if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+              double fo2 = truncate_path_relink(s2, s1, truncate);
+              elites.inserirElite(s2);
+              if(sEstrela.getFAvaliacao() - 1e-9 > fo2){
+                sEstrela = s2; 
+              }
+          }
+          else{
+            truncate_path_relink(s1, s2, truncate);
+            elites.inserirElite(s1);
+            if(s1.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+              sEstrela = s1;
+            }
+          }
+      }
+  
+      temperatura *= alpha;
+    }
+                            
+    s = sEstrela;
+    const std::vector<Solucao> copiaElite = elites.listaElite;
+    for(const Solucao &sElite : copiaElite){
+      truncate_path_relink(s, sElite, truncate);
+      elites.inserirElite(s);
+      if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9) {
+        sEstrela = s;
+      }
+    }
+    s = sEstrela;
+    
   }
 
   return s.funcaoAvaliacao();
