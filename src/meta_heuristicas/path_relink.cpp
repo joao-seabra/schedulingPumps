@@ -139,6 +139,9 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
         sEstrela = sMelhorIter;
       }
     }
+    else{ // para o path relink quando todas as posições são inválidas
+      break;
+    }
   }
   
 
