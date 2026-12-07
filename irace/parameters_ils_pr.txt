@@ -1,0 +1,9 @@
+# ==============================================================================
+# ILS COM Path Relinking - construtivo Bang-Bang, 5 s
+# ==============================================================================
+vezesmax         "--vezesmax "        i     (1, 15)
+nivelmax         "--nivelmax "        i     (5, 40)
+
+tamanhoelite     "--tamanhoelite "    i     (2, 20)
+idmin            "--idmin "           r     (0.01, 0.50)
+truncate         "--truncate "        r     (0.10, 1.00)

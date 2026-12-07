@@ -1,0 +1,5 @@
+# ==============================================================================
+# Busca Tabu (sem Path Relinking) - construtivo Bang-Bang, 5 s
+# tamanho da lista tabu = |vetor solucao| / tamanho_lista_tabu
+# ==============================================================================
+tamanho_lista_tabu "--tamanho_lista_tabu " o (1, 2, 3, 4, 5, 6, 8, 10, 15, 20)

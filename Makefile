@@ -86,10 +86,12 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp $(HEADERS)
 run: all
 	./$(EXECUTAVEL) 
 
-# CORRECAO: depende do exe_irace (antes dependia de 'all', que nao gera o exe_irace)
+# Uso: make irace METODO=sa   (sa | sa_pr | ils | ils_pr | tabu | tabu_pr)
+#      make irace METODO=sa NCORES=4
+METODO ?= sa
 irace: $(EXECUTAVEL_IRACE)
-	@echo 'A iniciar o processo do irace...'
-	Rscript -e "scenario <- irace::readScenario(filename = 'irace/scenario.txt'); irace::irace(scenario = scenario)"
+	@echo 'A iniciar o processo do irace ($(METODO))...'
+	NCORES=$(NCORES) bash irace/run_irace.sh $(METODO)
 
 clean:
 	@echo 'Limpando o projeto...'
