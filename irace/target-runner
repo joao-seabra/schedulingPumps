@@ -1,31 +1,44 @@
 #!/bin/bash
+# Uso (chamado pelo irace):
+#   target-runner <config_id> <instance_id> <seed> <instancia> [parametros...]
+#
+# Variaveis de ambiente (definidas por run_irace.sh):
+#   IRACE_ROOT        raiz do projeto (onde estao exe_irace e a pasta Instancia/)
+#   IRACE_FIXED_ARGS  argumentos fixos do metodo, ex: "--metodo 1 --pr 0"
+#   TEMPO_MAX         limite de tempo por execucao em segundos (padrao 5)
 
-# O nome correto do seu executável C++ compilado pelo Makefile é ./exe
-EXE="./exe_irace"
+ROOT="${IRACE_ROOT:-.}"
+EXE="$ROOT/exe_irace"
 
-# Captura os argumentos padrões que o irace manda em todas as execuções
 CONFIG_ID=$1
 INSTANCE_ID=$2
 SEED=$3
 INSTANCE_FILE=$4
 shift 4
+CONFIG_PARAMS="$*"
 
-# O resto da linha são os parâmetros gerados pelo irace (--alpha 0.9 --samax 100 ...)
-CONFIG_PARAMS=$*
+# "Instancia/T1R2B.txt" ou "T1R2B" -> "T1R2B"
+BASENAME=$(basename "$INSTANCE_FILE" .txt)
 
-# Extrai o nome base da instância (ex: "C50")
-BASENAME=$(basename $INSTANCE_FILE)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 
-# Arquivos temporários para salvar a saída do C++ para não sujar o terminal do irace
-STDOUT="irace/sa_${CONFIG_ID}_${INSTANCE_ID}.stdout"
-STDERR="irace/sa_${CONFIG_ID}_${INSTANCE_ID}.stderr"
+# O executavel le "Instancia/..." relativo ao diretorio atual
+cd "$ROOT" || exit 1
 
-# Roda o seu executável passando os argumentos do CLI11
-$EXE -i $BASENAME --seed $SEED $CONFIG_PARAMS > $STDOUT 2> $STDERR
+"$EXE" -i "$BASENAME" --seed "$SEED" --tempo_max "${TEMPO_MAX:-5}" \
+       $IRACE_FIXED_ARGS $CONFIG_PARAMS > "$TMP/out" 2> "$TMP/err"
+STATUS=$?
 
-# Lê APENAS O NÚMERO (custo) de dentro do arquivo e o imprime na tela para o irace capturar
-COST=$(cat $STDOUT | grep -o -E '[0-9]+(\.[0-9]+)?')
+# Ultima linha da saida = custo (notacao fixa, um unico numero)
+COST=$(tail -n 1 "$TMP/out" | grep -E -o '^[0-9]+(\.[0-9]+)?$')
+
+if [ $STATUS -ne 0 ] || [ -z "$COST" ]; then
+  echo "target-runner: falha (config=$CONFIG_ID inst=$BASENAME status=$STATUS)" >&2
+  echo "args: $IRACE_FIXED_ARGS $CONFIG_PARAMS" >&2
+  cat "$TMP/err" >&2
+  exit 1
+fi
+
 echo "$COST"
-
-# Remove os arquivos temporários
-rm -f $STDOUT $STDERR
+exit 0
