@@ -65,7 +65,7 @@ double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoEl
 
   for(int i = 0; i < nElite; i++){
     int guia = inteiroAleatorio(nElite, tamanhoPopulacao - 1);
-    truncate_path_relink(proxPop.at(i).first, proxPop.at(guia).first, 1.0);
+    truncate_path_relink(proxPop.at(i).first, proxPop.at(guia).first, 1.0, cron, tempoMax);
   }
 
   pop = proxPop;
