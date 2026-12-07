@@ -37,7 +37,7 @@ bool ElitePathRelink::inserirElite(Solucao &s){
     listaElite.push_back(s);
     
     std::sort(listaElite.begin(), listaElite.end(), [](Solucao &s1, Solucao &s2){
-      return s1.getFAvaliacao() < s2.getFAvaliacao() - 1e-9;
+      return s1.getFAvaliacao() < s2.getFAvaliacao();
     });
   }
 

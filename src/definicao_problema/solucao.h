@@ -55,7 +55,7 @@ class Solucao{
 
     Solucao(Instancia &_inst, int _quant_min = -1, double _penalidade1 = -1, double _penalidade2 = -1, double _penalidade3 = -1, double _alpha = 0.8):
     inst(_inst), penalidade1(_penalidade1), penalidade2(_penalidade2){
-      if(_quant_min > 60 || _quant_min < 0){
+      if(_quant_min > 60 || _quant_min <= 0 || 60 % _quant_min != 0){
         _quant_min = 60;
       }
       setQUANT_MIN(_quant_min);
