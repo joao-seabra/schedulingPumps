@@ -3,6 +3,7 @@
 #include "../definicao_problema/instancia.h"
 #include "../definicao_problema/solucao.h"
 #include "../utilitarios/aleatorio.h"
+#include "../utilitarios/cronometro.h"
 
 #include <algorithm>
 #include <numeric>
@@ -138,6 +139,102 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
       if(sMelhorIter.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
         sEstrela = sMelhorIter;
       }
+    }
+    else{ // para o path relink quando todas as posições são inválidas
+      break;
+    }
+  }
+  
+
+  sAtual = sEstrela;
+  return sAtual.funcaoAvaliacao();
+}
+
+double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double truncate, 
+  Cronometro &cron, double tempoMax)
+{
+  // Versão que respeita o limite de tempo da meta-heurística
+  size_t tam = sGuia.getVetorSolucao().size();
+  if(tam != sAtual.getVetorSolucao().size()){
+    return sAtual.getFAvaliacao();
+  }
+  
+  // truncate representa a porcentagem das posições diferentes entre as soluções que deve ser avaliada
+  if(truncate < 1e-9 || truncate - 1e-9 > 1.0) truncate = 1.0;
+  
+  std::vector<bool> vetorProibicaoAtual(tam);
+  size_t diferencasIniciais = 0;
+  for(size_t i = 0; i < tam; i++){
+    // se já forem iguais evita testes naquela posição
+    vetorProibicaoAtual.at(i) = (sAtual.getVetorSolucao().at(i) == sGuia.getVetorSolucao().at(i));
+    if(!vetorProibicaoAtual.at(i)) diferencasIniciais++; 
+  }
+
+  if(diferencasIniciais == 0){
+    return sAtual.getFAvaliacao();
+  }
+
+  // ceil evita que uma fração positiva pequena seja truncada para zero.
+  size_t posicoesIguais = tam - diferencasIniciais;
+  size_t alvoPosicoes = posicoesIguais + static_cast<size_t>(
+    std::ceil(truncate * static_cast<double>(diferencasIniciais)));
+  
+  std::vector<bool> vetorProibicaoMelhor(vetorProibicaoAtual);
+  
+  Solucao sEstrela = sAtual;
+  Solucao sMelhorIter = sAtual;
+  double FoMelhorIter = std::numeric_limits<double>::infinity();
+  Solucao sLinha = sAtual;
+
+  size_t posicoesAlinhadas = 0;
+  for(bool alinhada : vetorProibicaoAtual){
+    if(alinhada) posicoesAlinhadas++;
+  }
+
+  while(posicoesAlinhadas < alvoPosicoes && cron.segundosDecorridos() < tempoMax){
+    bool encontrouMelhorIter = false;
+    FoMelhorIter = std::numeric_limits<double>::infinity();
+    std::vector<bool> vetorProibicaoMelhor = vetorProibicaoAtual;
+    for(size_t j = 0; j < tam && cron.segundosDecorridos() < tempoMax; j++){
+      if(!vetorProibicaoAtual.at(j)){
+
+        unsigned short valorGuia = sGuia.getVetorSolucao().at(j);
+        unsigned short valorAntigo = sAtual.getVetorSolucao().at(j);
+        ajustaPos(sAtual, valorGuia, j);
+        vetorProibicaoAtual.at(j) = true;
+        sLinha = sAtual;
+        buscaLocalPathRelink(sLinha, vetorProibicaoAtual);
+
+        if(sLinha.getFAvaliacao() + 1e-9 < FoMelhorIter){
+          sMelhorIter = sLinha;
+          FoMelhorIter = sLinha.getFAvaliacao();
+          encontrouMelhorIter = true;
+          vetorProibicaoMelhor = vetorProibicaoAtual;
+
+        for(size_t k = 0; k < tam; k++){
+          if(sLinha.getVetorSolucao()[k] == sGuia.getVetorSolucao()[k])
+            vetorProibicaoMelhor[k] = true;
+        }
+        }
+
+        ajustaPos(sAtual, valorAntigo, j);
+        vetorProibicaoAtual.at(j) = false;
+      }
+    }
+    if(encontrouMelhorIter){
+      sAtual = sMelhorIter;
+      vetorProibicaoAtual = vetorProibicaoMelhor;
+      
+      posicoesAlinhadas = 0;
+      for(bool alinhada : vetorProibicaoAtual){
+        if(alinhada) posicoesAlinhadas++;
+      }
+      if(sMelhorIter.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+        sEstrela = sMelhorIter;
+      }
+    }
+    else{ // para o path relink quando todas as posições são inválidas
+      break;
     }
   }
   

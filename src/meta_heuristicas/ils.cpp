@@ -90,7 +90,7 @@ double ils_path_relinking(Instancia &inst, Solucao &s, int vezesMax, int nivelMa
     if(!elite){
         Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
         if(sLinha.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-          double fo2 = truncate_path_relink(s2, sLinha, truncate);
+          double fo2 = truncate_path_relink(s2, sLinha, truncate, cron, tempoMax);
           elites.inserirElite(s2);
           if(s.getFAvaliacao() - 1e-9 > fo2){
             s = s2; 
@@ -99,7 +99,7 @@ double ils_path_relinking(Instancia &inst, Solucao &s, int vezesMax, int nivelMa
           }
         }
         else{
-          truncate_path_relink(sLinha, s2, truncate);
+          truncate_path_relink(sLinha, s2, truncate, cron, tempoMax);
           elites.inserirElite(sLinha);
         }
     }

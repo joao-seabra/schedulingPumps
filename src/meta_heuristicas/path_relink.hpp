@@ -5,6 +5,7 @@
 
 class Solucao;
 class Instancia;
+class Cronometro;
 
 class ElitePathRelink{
   private:
@@ -33,6 +34,7 @@ class ElitePathRelink{
 double indiceDiferenca(const Solucao &s1, const Solucao &s2);
 
 double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double truncate);
+double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double truncate, Cronometro &cron, double tempoMax);
 double reverse_path_relink(Solucao &s1, Solucao &s2);
 double forward_path_relink(Solucao &s1, Solucao &s2);
 
