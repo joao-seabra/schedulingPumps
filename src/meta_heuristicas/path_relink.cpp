@@ -60,21 +60,30 @@ double indiceDiferenca(const Solucao &s1, const Solucao &s2){
 }
 
 double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double truncate){
-  size_t tam1 = sGuia.getVetorSolucao().size() * truncate;
-  size_t tam2 = sGuia.getVetorSolucao().size();
-  if(tam2 != sAtual.getVetorSolucao().size()){
+  size_t tam = sGuia.getVetorSolucao().size();
+  if(tam != sAtual.getVetorSolucao().size()){
     return sAtual.getFAvaliacao();
   }
   
-  std::vector<bool> vetorProibicaoAtual(tam2);
-  for(size_t i = 0; i < tam2; i++){
-    if(sAtual.getVetorSolucao().at(i) == sGuia.getVetorSolucao().at(i)){
-      vetorProibicaoAtual.at(i) = true; // se já forem iguais evita testes naquela posição
-    }
-    else{
-      vetorProibicaoAtual.at(i) = false;
-    }
+  // truncate representa a porcentagem das posições diferentes entre as soluções que deve ser avaliada
+  if(truncate < 1e-9 || truncate - 1e-9 > 1.0) truncate = 1.0;
+  
+  std::vector<bool> vetorProibicaoAtual(tam);
+  size_t diferencasIniciais = 0;
+  for(size_t i = 0; i < tam; i++){
+    // se já forem iguais evita testes naquela posição
+    vetorProibicaoAtual.at(i) = (sAtual.getVetorSolucao().at(i) == sGuia.getVetorSolucao().at(i));
+    if(!vetorProibicaoAtual.at(i)) diferencasIniciais++; 
   }
+
+  if(diferencasIniciais == 0){
+    return sAtual.getFAvaliacao();
+  }
+
+  // ceil evita que uma fração positiva pequena seja truncada para zero.
+  size_t posicoesIguais = tam - diferencasIniciais;
+  size_t alvoPosicoes = posicoesIguais + static_cast<size_t>(
+    std::ceil(truncate * static_cast<double>(diferencasIniciais)));
   
   std::vector<bool> vetorProibicaoMelhor(vetorProibicaoAtual);
   
@@ -82,13 +91,19 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
   Solucao sMelhorIter = sAtual;
   double FoMelhorIter = std::numeric_limits<double>::infinity();
   Solucao sLinha = sAtual;
-  
-  
-  for(size_t i = 0; i < tam1; i++){
-    double encontrouMelhorIter = false;
+
+  size_t posicoesAlinhadas = 0;
+  for(bool alinhada : vetorProibicaoAtual){
+    if(alinhada) posicoesAlinhadas++;
+  }
+
+  while(posicoesAlinhadas < alvoPosicoes){
+    bool encontrouMelhorIter = false;
     FoMelhorIter = std::numeric_limits<double>::infinity();
-    for(size_t j = 0; j < tam2; j++){
+    std::vector<bool> vetorProibicaoMelhor = vetorProibicaoAtual;
+    for(size_t j = 0; j < tam; j++){
       if(!vetorProibicaoAtual.at(j)){
+
         unsigned short valorGuia = sGuia.getVetorSolucao().at(j);
         unsigned short valorAntigo = sAtual.getVetorSolucao().at(j);
         ajustaPos(sAtual, valorGuia, j);
@@ -101,6 +116,11 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
           FoMelhorIter = sLinha.getFAvaliacao();
           encontrouMelhorIter = true;
           vetorProibicaoMelhor = vetorProibicaoAtual;
+
+        for(size_t k = 0; k < tam; k++){
+          if(sLinha.getVetorSolucao()[k] == sGuia.getVetorSolucao()[k])
+            vetorProibicaoMelhor[k] = true;
+        }
         }
 
         ajustaPos(sAtual, valorAntigo, j);
@@ -111,11 +131,16 @@ double truncate_path_relink(Solucao &sAtual, const Solucao &sGuia, double trunca
       sAtual = sMelhorIter;
       vetorProibicaoAtual = vetorProibicaoMelhor;
       
+      posicoesAlinhadas = 0;
+      for(bool alinhada : vetorProibicaoAtual){
+        if(alinhada) posicoesAlinhadas++;
+      }
       if(sMelhorIter.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
         sEstrela = sMelhorIter;
       }
     }
   }
+  
 
   sAtual = sEstrela;
   return sAtual.funcaoAvaliacao();
