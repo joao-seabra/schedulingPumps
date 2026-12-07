@@ -5,6 +5,7 @@
 #include "../refinamento/descida.h"
 #include "../utilitarios/aleatorio.h"
 #include "../utilitarios/cronometro.h"
+#include "path_relink.hpp"
 
 #include <deque>
 #include <vector>
@@ -126,6 +127,7 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
         
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
+            hashsVisitados.clear();
             continue; // Reset da lista tabu quando não encontra vizinho válido
         }
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
@@ -144,3 +146,59 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
     return s.funcaoAvaliacao();    
 }
 
+double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax, 
+        int tamElite, double ID_min, double truncate)
+{
+    Cronometro cron;
+    Solucao sEstrela = s;
+    double fo = s.getFAvaliacao();
+    double foEstrela = sEstrela.getFAvaliacao();
+
+    std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
+    std::deque<uint64_t> hashsVisitados;
+
+    ElitePathRelink elites(tamElite, ID_min);
+
+    int iter = 0;
+    int duracaoTabu;
+    int melhorI, melhorMultiplicador;
+    while (cron.segundosDecorridos() < tempoMax){
+        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVisitados);
+        
+        if(melhorMultiplicador == 0){
+            listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
+            hashsVisitados.clear();
+            continue; // Reset da lista tabu quando não encontra vizinho válido
+        }
+        duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
+        atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
+        s.movimento(melhorI, melhorMultiplicador);
+
+        bool elite = elites.inserirElite(s);
+        if(!elite){
+            Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+            if(s.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+                double fo2 = truncate_path_relink(s2, s, truncate);
+                elites.inserirElite(s2);
+                if(foEstrela - 1e-9 > fo2){
+                    foEstrela = fo2;
+                    sEstrela = s2; 
+                }
+            }
+            else{
+                fo = truncate_path_relink(s, s2, truncate);
+                elites.inserirElite(s);
+            }
+        }
+
+        if(fo < foEstrela - 1e-9){
+            foEstrela = fo;
+            sEstrela = s;
+        }
+        iter++;
+    }
+
+    s = sEstrela;
+
+    return s.funcaoAvaliacao();
+}

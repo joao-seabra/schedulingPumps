@@ -37,3 +37,16 @@ int menuSolucaoInicial()
     } while (escolha < 1 || escolha > 2);
     return escolha;
 }
+
+int menuPathRelinking()
+{
+    int escolha;
+    do {
+        std::cout << "\n************Path Relinking**************** \n"
+                   << "                1. Sem Path Relinking \n"
+                   << "                2. Com Path Relinking \n"
+                   << "                Escolha: ";
+        std::cin >> escolha;
+    } while (escolha < 1 || escolha > 2);
+    return escolha;
+}
