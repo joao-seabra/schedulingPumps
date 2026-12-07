@@ -1,0 +1,295 @@
+{
+ "id": "G05",
+ "conjunto": "teste",
+ "descricao": "banda larga",
+ "seed_base": 2026,
+ "semente": [
+  2026,
+  1,
+  1
+ ],
+ "reducoes_rho": 0,
+ "tentativas_rejeitadas": [],
+ "parametros": {
+  "id": "G05",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 1,
+  "descricao": "banda larga",
+  "tarifa": "pico_unico",
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.6
+  ],
+  "teto_vars": 72,
+  "reservatorios": [
+   {
+    "bombas": 3,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 14,
+    "pos_inicial": 0.85,
+    "vmin_frac": 0.3333
+   }
+  ],
+  "tentativas_rejeitadas_calibracao": [
+   0
+  ]
+ },
+ "variaveis": 72,
+ "razao_tarifaria": 5.3,
+ "reservatorios": [
+  {
+   "bombas": [
+    {
+     "q": 66.01,
+     "h": 38.31,
+     "ef": 0.696
+    },
+    {
+     "q": 66.52,
+     "h": 41.19,
+     "ef": 0.69
+    },
+    {
+     "q": 58.88,
+     "h": 37.13,
+     "ef": 0.696
+    }
+   ],
+   "vmax": 4116.63,
+   "vmin": 1372.07,
+   "vini": 3704.95,
+   "rho": 0.5,
+   "pico_consumo_sobre_capacidade": 1.0242,
+   "banda_h": 14.0
+  }
+ ],
+ "referencia": {
+  "0.6": {
+   "f_mip": 0.20233842046575137,
+   "limite_inferior": 0.2023384204657514,
+   "limite_lp": 0.1985326267269476,
+   "provado_otimo": true,
+   "tempo_mip_s": 1.8,
+   "interrupcoes": 4,
+   "parcela_interrupcoes": 0.05990563775930932,
+   "bang_bang_valido": false,
+   "bang_bang_niveis_ok": true,
+   "bang_bang_deficit_final": 2296.95,
+   "bang_bang_f": 32595235.36653658,
+   "horas_em_vmin": [
+    []
+   ],
+   "horas_em_vmax": [
+    [
+     6,
+     7,
+     13,
+     14,
+     15
+    ]
+   ],
+   "solucao": [
+    [
+     10,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     10,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     60,
+     60,
+     60
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     60,
+     60,
+     60
+    ],
+    [
+     20,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "0.3": {
+   "f_mip": 0.11632072538439084,
+   "limite_inferior": 0.11632072538439082,
+   "limite_lp": 0.10426263491221814,
+   "provado_otimo": true,
+   "tempo_mip_s": 0.9,
+   "interrupcoes": 4,
+   "parcela_interrupcoes": 0.18235891447568017,
+   "bang_bang_valido": false,
+   "bang_bang_niveis_ok": true,
+   "bang_bang_deficit_final": 2296.95,
+   "bang_bang_f": 32595235.36653658,
+   "horas_em_vmin": [
+    []
+   ],
+   "horas_em_vmax": [
+    [
+     6,
+     7,
+     13,
+     14,
+     15
+    ]
+   ],
+   "solucao": [
+    [
+     10,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     10,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     60,
+     60,
+     60
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     60,
+     60,
+     60
+    ],
+    [
+     20,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "calibracao": {
+  "0.6": {
+   "gap_medio": {
+    "sa": 0.05185329200833214,
+    "ils": 0.12800943163090198,
+    "tabu": 0.0017493441603125281,
+    "multi": 0.8431401286759495
+   },
+   "nao_trivial": true,
+   "nao_impossivel": true,
+   "distingue_construtivo": true,
+   "folga_viabilidade": true
+  }
+ }
+}
