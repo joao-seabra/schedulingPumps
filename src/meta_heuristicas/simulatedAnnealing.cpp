@@ -134,7 +134,6 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
   
         if(foVizinho < s.getFAvaliacao()){
           s.movimento(i, multiplicador);
-          elites.inserirElite(s);
           if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
             sEstrela = s;
 
