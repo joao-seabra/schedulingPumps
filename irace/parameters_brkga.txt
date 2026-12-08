@@ -1,8 +1,10 @@
 # ==============================================================================
-# BRKGA - construtivo Bang-Bang, 5 s
+# BRKGA SEM Path Relinking (nPR = 0, fixado em main_irace.cpp) - Bang-Bang, 5 s
 # ==============================================================================
-tamanhoPop         "--tamanhoPop "        i     (50, 400)
-porcentagemElite   "--porcentagemElite "        r     (0.1, 0.25)
-porcentagemMutante "--porcentagemMutante "        r     (0.1, 0.3)
-chanceHerdar       "--chanceHerdar "        r     (0.5, 0.8)
-nPR                 "--nPR "                r     (0.3, 0.8)
+# Populacao: sem PR cada geracao e barata (~60 mil geracoes com pop=50 em 5 s),
+# e nos testes o custo melhorou ate pop ~ 3000. Escala log para explorar bem
+# a faixa baixa e a alta.
+tamanhoPop         "--tamanhoPop "         i,log (50, 3000)
+porcentagemElite   "--porcentagemElite "   r     (0.10, 0.30)
+porcentagemMutante "--porcentagemMutante " r     (0.10, 0.30)
+chanceHerdar       "--chanceHerdar "       r     (0.51, 0.80)

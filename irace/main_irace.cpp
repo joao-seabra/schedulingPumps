@@ -25,7 +25,7 @@ int main(int argc, char* argv[]) {
   int seed = 12345;
   double tempoMax = 5.0;      // limite TOTAL (inclui o calculo da temperatura inicial do SA)
 
-  int metodo = 1;             // 1 = SA, 2 = ILS, 3 = Busca Tabu
+  int metodo = 1;             // 1 = SA, 2 = ILS, 3 = Busca Tabu, 4 = BRKGA
   int usaPR = 0;              // 0 = sem Path Relinking, 1 = com Path Relinking
 
   // --- Simulated Annealing ---
@@ -43,12 +43,14 @@ int main(int argc, char* argv[]) {
   int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
   double chancePR = 0.7;
 
-  // ---BRKGA---
-  int tamanhoPop = 100;
+  // --- BRKGA ---
+  // Sem PR (--pr 0) o BRKGA e simplesmente nPR = 0 (forcado abaixo, o irace
+  // nao sintoniza nPR nesse caso). Com PR (--pr 1) o nPR vem do irace.
+  int    tamanhoPop = 100;
   double porcentagemElite = 0.2;
   double porcentagemMutante = 0.1;
   double chanceHerdar = 0.7;
-  double nPR = 0.5;
+  double nPR = 0.05;
 
   // --- Path Relinking ---
   int    tamanhoElite = 6;
@@ -65,8 +67,8 @@ int main(int argc, char* argv[]) {
   app.add_option("-i,--instancia", nomeInstancia, "Nome da instancia (ex: T1R2B)")->required();
   app.add_option("--seed", seed, "Semente aleatoria enviada pelo irace");
   app.add_option("--tempo_max", tempoMax, "Tempo maximo total em segundos");
-  app.add_option("--metodo", metodo, "1=SA, 2=ILS, 3=Busca Tabu");
-  app.add_option("--pr", usaPR, "0=sem Path Relinking, 1=com Path Relinking");
+  app.add_option("--metodo", metodo, "1=SA, 2=ILS, 3=Busca Tabu, 4=BRKGA");
+  app.add_option("--pr", usaPR, "0=sem Path Relinking, 1=com Path Relinking (BRKGA: 0 forca nPR=0)");
 
   app.add_option("--samax", saMax, "SAmax");
   app.add_option("--alpha", alphaSA, "Taxa de resfriamento do SA");
@@ -81,11 +83,11 @@ int main(int argc, char* argv[]) {
             "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
   app.add_option("--chancePR", chancePR, "Busca Tabu com PR: chance de fazer um PR por passo");
 
-  app.add_option("--tamanhoPop", tamanhoPop, "BRKGA: tamanho da população");
-  app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: porcentagem da população mantida elite");
-  app.add_option("--porcentagemMutante", porcentagemMutante, "BRKGA: porcentagem da populção mutante");
-  app.add_option("--chanceHerdar", chanceHerdar, "BRKGA: Bias para herdar características do pai elite");
-  app.add_option("--nPR", nPR, "BRKGA: porcentagem de membros da elite que sofrem PR");
+  app.add_option("--tamanhoPop", tamanhoPop, "BRKGA: tamanho da populacao");
+  app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: fracao da populacao mantida como elite");
+  app.add_option("--porcentagemMutante", porcentagemMutante, "BRKGA: fracao da populacao de mutantes");
+  app.add_option("--chanceHerdar", chanceHerdar, "BRKGA: probabilidade de herdar a chave do pai elite");
+  app.add_option("--nPR", nPR, "BRKGA: fracao da elite que sofre PR por geracao (so com --pr 1)");
 
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
@@ -141,9 +143,10 @@ int main(int argc, char* argv[]) {
       else
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
-    case 4:
-      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 
-        nPR, tempoMax);
+    case 4: // BRKGA (sem PR = nPR 0)
+      if (!usaPR) nPR = 0.0;
+      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante,
+                      chanceHerdar, nPR, tempoMax);
       break;
     default:
       break;

@@ -1,0 +1,12 @@
+# ==============================================================================
+# BRKGA COM Path Relinking - Bang-Bang, 5 s
+# ==============================================================================
+# nPR = fracao da elite que sofre PR por geracao; o numero de PRs e
+# ceil(nElite * nPR), entao qualquer nPR > 0 faz pelo menos 1 PR por geracao.
+# Cada PR (truncate = 1.0) custa de ~4 ms a ~100 ms, por isso nPR e populacao
+# tem limites bem menores que no BRKGA sem PR.
+tamanhoPop         "--tamanhoPop "         i,log (50, 1500)
+porcentagemElite   "--porcentagemElite "   r     (0.10, 0.30)
+porcentagemMutante "--porcentagemMutante " r     (0.10, 0.30)
+chanceHerdar       "--chanceHerdar "       r     (0.51, 0.80)
+nPR                "--nPR "                r,log (0.01, 0.10)
