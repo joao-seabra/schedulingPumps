@@ -16,7 +16,15 @@ bool ElitePathRelink::inserirElite(Solucao &s){
     return true;
   }
   bool entra = false;
-  if(listaElite.front().getFAvaliacao() - 1e-9 > s.getFAvaliacao()) entra = true;
+  if(listaElite.front().getFAvaliacao() - 1e-9 > s.getFAvaliacao()){
+    if(indiceDiferenca(s, listaElite.front()) < ID_min){
+      listaElite.at(0) = s; //substitui a melhor solução se for muito parecida
+      return true;
+    }
+    else{
+      entra = true;
+    }
+  } 
 
 
   else if((this->getNumElementos() < tam_max) || listaElite.back().getFAvaliacao() - 1e-9 > s.getFAvaliacao()){
