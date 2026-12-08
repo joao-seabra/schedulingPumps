@@ -1,7 +1,0 @@
-T1R2B
-T2
-T3
-
-Calibracao/C01
-Calibracao/C02
-Calibracao/C03
