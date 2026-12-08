@@ -89,10 +89,12 @@ double ils_path_relinking(Instancia &inst, Solucao &s, int vezesMax, int nivelMa
     elites.inserirElite(sLinha);
 
     if(sLinha.getFAvaliacao() < s.getFAvaliacao() - 1e-9){
-      int membroElite = inteiroAleatorio(1, elites.getNumElementos() - 1); 
+      int membroElite = (elites.getNumElementos() > 1) ? 
+      inteiroAleatorio(1, elites.getNumElementos() - 1) : 0; 
       // garante não acertar sLinha (por ser a melhor solução conhecida)
       Solucao s2 = elites.listaElite.at(membroElite);
-      truncate_path_relink(sLinha, s2, 1.0, cron, tempoMax);
+      truncate_path_relink(sLinha, s2, truncate, cron, tempoMax);
+      elites.inserirElite(sLinha);
       s = sLinha;
       nivel = 1;
       contNivel = 1;

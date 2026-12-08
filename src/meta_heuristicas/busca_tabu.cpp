@@ -181,10 +181,12 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         if(sorteio < chanceDePR){
             Solucao s1 = s; // copia para não alterar a busca tabu
             Solucao s2 = s;
+            int tentativas = 0;
             do{
               s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
-            }while(s2 == s);
-            
+              tentativas++;
+            }while(s2 == s || tentativas >= elites.getNumElementos());
+
             double foPathRelinking;
             if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
                 foPathRelinking = truncate_path_relink(s2, s1, truncate, cron, tempoMax);

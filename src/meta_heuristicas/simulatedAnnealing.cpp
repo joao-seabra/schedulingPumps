@@ -111,6 +111,7 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
 {
   Cronometro cron;
   ElitePathRelink elites(tamanhoElite, idMin);
+  int proibicaoPathRelink = 0.5 * saMAX;
   while(cron.segundosDecorridos() <= tempoMax){
     Solucao sEstrela = s;
     
@@ -126,17 +127,8 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
   
         if(foVizinho < s.getFAvaliacao()){
           s.movimento(i, multiplicador);
-          elites.inserirElite(s);
-          
-          if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
-            int membroElite = inteiroAleatorio(1, elites.getNumElementos() - 1); 
-            // garante não acertar s (por ser a melhor solução conhecida)
-            Solucao s2 = elites.listaElite.at(membroElite);
-
-            truncate_path_relink(s, s2, 1.0, cron, tempoMax);
-            sEstrela = s;
-
-          }
+          elites.inserirElite(s);            
+          sEstrela = s;
         }
         else{
           delta = foVizinho - s.getFAvaliacao();
