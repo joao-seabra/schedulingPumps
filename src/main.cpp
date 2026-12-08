@@ -262,8 +262,9 @@ int main(int argc, char const *argv[]){
         double porcentagemElite = 0.2;
         double porcentagemMutante = 0.1;
         double chanceHerdar = 0.7;
+        double nPR = 0.5;
         
-        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, tempoMAX);
+        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, nPR, tempoMAX);
 
         std::cout << "\nSolucao do BRKGA:\n";
 

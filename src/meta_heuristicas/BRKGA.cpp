@@ -21,7 +21,7 @@ Individuo Combinar(Individuo &elite, Individuo &comum, double chanceDeHerdarElit
 
 
 double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoElite, 
-  double tamanhoMutante, double chanceDeHerdarElite, double tempoMax)
+  double tamanhoMutante, double chanceDeHerdarElite, double nPR, double tempoMax)
 {
   Cronometro cron;
   size_t tamanhoVetorS = s.getVetorSolucao().size();
@@ -64,7 +64,7 @@ double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoEl
     proxPop.at(i) = Combinar(pop.at(pai1), pop.at(pai2), chanceDeHerdarElite);
   }
 
-  for(int i = 0; i < nElite; i++){
+  for(int i = 0; i < nElite * nPR; i++){
     int guia = inteiroAleatorio(nElite, tamanhoPopulacao - 1);
     s = proxPop.at(i).first;
     truncate_path_relink(s, proxPop.at(guia).first, 1.0, cron, tempoMax);
