@@ -48,6 +48,7 @@ int main(int argc, char* argv[]) {
   double porcentagemElite = 0.2;
   double porcentagemMutante = 0.1;
   double chanceHerdar = 0.7;
+  double nPR = 0.5;
 
   // --- Path Relinking ---
   int    tamanhoElite = 6;
@@ -84,6 +85,7 @@ int main(int argc, char* argv[]) {
   app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: porcentagem da população mantida elite");
   app.add_option("--porcentagemMutante", porcentagemMutante, "BRKGA: porcentagem da populção mutante");
   app.add_option("--chanceHerdar", chanceHerdar, "BRKGA: Bias para herdar características do pai elite");
+  app.add_option("--nPR", nPR, "BRKGA: porcentagem de membros da elite que sofrem PR");
 
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
@@ -140,7 +142,8 @@ int main(int argc, char* argv[]) {
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
     case 4:
-      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, tempoMax);
+      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 
+        nPR, tempoMax);
       break;
     default:
       break;
