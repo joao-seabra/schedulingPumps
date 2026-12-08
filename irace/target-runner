@@ -18,7 +18,7 @@ shift 4
 CONFIG_PARAMS="$*"
 
 # "Instancia/T1R2B.txt" ou "T1R2B" -> "T1R2B"
-BASENAME=$(basename "$INSTANCE_FILE" .txt)
+BASENAME=${INSTANCE_FILE#Instancia/}; BASENAME=${BASENAME%.txt}
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT

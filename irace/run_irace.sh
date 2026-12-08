@@ -10,7 +10,7 @@
 set -e
 METODO=$1
 if [ -z "$METODO" ]; then
-  echo "Uso: $0 <sa|sa_pr|ils|ils_pr|tabu|tabu_pr> [maxExperiments]"; exit 1
+  echo "Uso: $0 <sa|sa_pr|ils|ils_pr|tabu|tabu_pr|brkga> [maxExperiments]"; exit 1
 fi
 
 cd "$(dirname "$0")/.."
@@ -23,6 +23,7 @@ case "$METODO" in
   ils_pr)   FIXED="--metodo 2 --pr 1"; BUDGET=1500 ;;
   tabu)     FIXED="--metodo 3 --pr 0"; BUDGET=600  ;;
   tabu_pr)  FIXED="--metodo 3 --pr 1"; BUDGET=1200 ;;
+  brkga)    FIXED="--metodo 4 --pr 0"; BUDGET=1500 ;;
   *) echo "Metodo invalido: $METODO"; exit 1 ;;
 esac
 [ -n "$2" ] && BUDGET=$2
