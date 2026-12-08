@@ -2,6 +2,7 @@
 # Busca Tabu COM Path Relinking - construtivo Bang-Bang, 5 s
 # ==============================================================================
 tamanho_lista_tabu "--tamanho_lista_tabu " o (1, 2, 3, 4, 5, 6, 8, 10, 15, 20)
+chancePR           "--chancePR " r (0.1, 1.0)
 
 tamanhoelite     "--tamanhoelite "    i     (2, 20)
 idmin            "--idmin "           r     (0.01, 0.50)

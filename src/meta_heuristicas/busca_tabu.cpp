@@ -148,7 +148,7 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
 }
 
 double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax, 
-        int tamElite, double ID_min, double truncate)
+        int tamElite, double ID_min, double truncate, double chanceDePR)
 {
     Cronometro cron;
     Solucao sEstrela = s;
@@ -176,10 +176,15 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
         s.movimento(melhorI, melhorMultiplicador);
 
-        bool elite = elites.inserirElite(s);
-        if(!elite){
+        elites.inserirElite(s);
+        double sorteio = realAleatorio(0.0, 1.0);
+        if(sorteio < chanceDePR){
             Solucao s1 = s; // copia para não alterar a busca tabu
-            Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+            Solucao s2 = s;
+            do{
+              s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+            }while(s2 == s);
+            
             double foPathRelinking;
             if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
                 foPathRelinking = truncate_path_relink(s2, s1, truncate, cron, tempoMax);

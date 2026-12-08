@@ -16,7 +16,7 @@ typedef std::pair<Solucao, std::vector<double>> Individuo;
 typedef std::vector<Individuo> Populacao;
 
 void geraChavesAleatorias(std::vector<double> &result, size_t n);
-Solucao decoder(Solucao &s, std::vector<double> &r);
+Solucao decoder(const Solucao &s, std::vector<double> &r);
 Individuo Combinar(Individuo &elite, Individuo &comum, double chanceDeHerdarElite);
 
 
@@ -26,6 +26,7 @@ double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoEl
   Cronometro cron;
   size_t tamanhoVetorS = s.getVetorSolucao().size();
   Populacao pop;
+  Solucao sEstrela = s;
   int nElite = static_cast<int>(std::ceil(tamanhoElite * tamanhoPopulacao));
   int nMutante = static_cast<int>(std::ceil(tamanhoMutante * tamanhoPopulacao));
 
@@ -43,8 +44,8 @@ double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoEl
       return a.first.getFAvaliacao() < b.first.getFAvaliacao();
   });
 
-  if(pop.front().first.getFAvaliacao() < s.getFAvaliacao()){
-    s = pop.front().first;
+  if(pop.front().first.getFAvaliacao() < sEstrela.getFAvaliacao()){
+    sEstrela = pop.front().first;
   }
 
   for(int i = 0; i < nElite; i++){
@@ -65,11 +66,17 @@ double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoEl
 
   for(int i = 0; i < nElite; i++){
     int guia = inteiroAleatorio(nElite, tamanhoPopulacao - 1);
-    truncate_path_relink(proxPop.at(i).first, proxPop.at(guia).first, 1.0, cron, tempoMax);
+    s = proxPop.at(i).first;
+    truncate_path_relink(s, proxPop.at(guia).first, 1.0, cron, tempoMax);
+    if(s.getFAvaliacao() < sEstrela.getFAvaliacao()){
+      sEstrela = s;
+    }
   }
 
   pop = proxPop;
   }
+
+  s = sEstrela;
 
   return s.getFAvaliacao();
 }
@@ -80,7 +87,7 @@ void geraChavesAleatorias(std::vector<double> &result, size_t n){
   }
 }
 
-Solucao decoder(Solucao &s, std::vector<double> &r){
+Solucao decoder(const Solucao &s, std::vector<double> &r){
   const int quant_min = Solucao::getQUANT_MIN();
   TipoVetorSolucao tempV(r.size(), 0);
   for(size_t i = 0; i < r.size(); i++){

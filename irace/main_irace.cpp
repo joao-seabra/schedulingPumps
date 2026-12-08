@@ -41,6 +41,7 @@ int main(int argc, char* argv[]) {
 
   // --- Busca Tabu ---
   int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
+  double chancePR = 0.7;
 
   // ---BRKGA---
   int tamanhoPop = 100;
@@ -74,9 +75,10 @@ int main(int argc, char* argv[]) {
 
   app.add_option("--vezesmax", vezesMax, "ILS: vezes no mesmo nivel");
   app.add_option("--nivelmax", nivelMax, "ILS: nivel maximo de perturbacao");
-
+  
   app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
-                 "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+            "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+  app.add_option("--chancePR", chancePR, "Busca Tabu com PR: chance de fazer um PR por passo");
 
   app.add_option("--tamanhoPop", tamanhoPop, "BRKGA: tamanho da população");
   app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: porcentagem da população mantida elite");
@@ -133,7 +135,7 @@ int main(int argc, char* argv[]) {
       break;
     case 3: // Busca Tabu
       if (usaPR)
-        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate);
+        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate, chancePR);
       else
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
