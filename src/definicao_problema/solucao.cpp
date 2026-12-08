@@ -303,6 +303,7 @@ Solucao& Solucao::operator=(const Solucao& s2) {
         return *this;
     }
 
+    this->inst = s2.inst;
     this->vetorSolucao = s2.vetorSolucao;
     this->fAvaliacao = s2.fAvaliacao;
     this->custoEnergia = s2.custoEnergia;

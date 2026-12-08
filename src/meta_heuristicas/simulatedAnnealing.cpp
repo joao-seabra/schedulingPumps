@@ -126,9 +126,16 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
   
         if(foVizinho < s.getFAvaliacao()){
           s.movimento(i, multiplicador);
+          elites.inserirElite(s);
           
           if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+            int membroElite = inteiroAleatorio(1, elites.getNumElementos() - 1); 
+            // garante não acertar s (por ser a melhor solução conhecida)
+            Solucao s2 = elites.listaElite.at(membroElite);
+
+            truncate_path_relink(s, s2, 1.0, cron, tempoMax);
             sEstrela = s;
+
           }
         }
         else{
@@ -141,26 +148,6 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
             s.movimento(i, multiplicador);
           }
         }
-      }
-
-      bool elite = elites.inserirElite(s);
-      if(!elite){
-        Solucao s1 = s;
-        Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
-          if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-              double fo2 = truncate_path_relink(s2, s1, truncate, cron, tempoMax);
-              elites.inserirElite(s2);
-              if(sEstrela.getFAvaliacao() - 1e-9 > fo2){
-                sEstrela = s2; 
-              }
-          }
-          else{
-            truncate_path_relink(s1, s2, truncate, cron, tempoMax);
-            elites.inserirElite(s1);
-            if(s1.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
-              sEstrela = s1;
-            }
-          }
       }
   
       temperatura *= alpha;
