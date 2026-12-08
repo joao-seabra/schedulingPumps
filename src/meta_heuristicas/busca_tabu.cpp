@@ -178,10 +178,11 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
 
         bool elite = elites.inserirElite(s);
         if(!elite){
+            Solucao s1 = s; // copia para não alterar a busca tabu
             Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
             double foPathRelinking;
-            if(s.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-                foPathRelinking = truncate_path_relink(s2, s, truncate, cron, tempoMax);
+            if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+                foPathRelinking = truncate_path_relink(s2, s1, truncate, cron, tempoMax);
                 elites.inserirElite(s2);
                 if(foEstrela - 1e-9 > foPathRelinking){
                     foEstrela = foPathRelinking;
@@ -189,16 +190,14 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
                 }
             }
             else{
-                foPathRelinking = truncate_path_relink(s, s2, truncate, cron, tempoMax);
-                elites.inserirElite(s);
+                foPathRelinking = truncate_path_relink(s1, s2, truncate, cron, tempoMax);
+                elites.inserirElite(s1);
                 if(foEstrela - 1e-9 > foPathRelinking){
                     foEstrela = foPathRelinking;
-                    sEstrela = s; 
+                    sEstrela = s1; 
                 }
             }
         }
-        
-        fo = s.getFAvaliacao(); // Atualiza fo caso o s tenha sido alterado no path relinking
 
         if(fo < foEstrela - 1e-9){
             foEstrela = fo;
