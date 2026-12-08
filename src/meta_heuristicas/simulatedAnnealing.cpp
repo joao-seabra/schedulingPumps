@@ -111,7 +111,6 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
 {
   Cronometro cron;
   ElitePathRelink elites(tamanhoElite, idMin);
-  int proibicaoPathRelink = 0.5 * saMAX;
   while(cron.segundosDecorridos() <= tempoMax){
     Solucao sEstrela = s;
     
