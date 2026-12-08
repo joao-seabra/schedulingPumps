@@ -148,7 +148,7 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
 }
 
 double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax, 
-        int tamElite, double ID_min, double truncate)
+        int tamElite, double ID_min, double truncate, double chanceDePR)
 {
     Cronometro cron;
     Solucao sEstrela = s;
@@ -176,12 +176,20 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
         s.movimento(melhorI, melhorMultiplicador);
 
-        bool elite = elites.inserirElite(s);
-        if(!elite){
-            Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+        elites.inserirElite(s);
+        double sorteio = realAleatorio(0.0, 1.0);
+        if(sorteio < chanceDePR){
+            Solucao s1 = s; // copia para não alterar a busca tabu
+            Solucao s2 = s;
+            int tentativas = 0;
+            do{
+              s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+              tentativas++;
+            }while(s2 == s || tentativas < elites.getNumElementos());
+
             double foPathRelinking;
-            if(s.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-                foPathRelinking = truncate_path_relink(s2, s, truncate);
+            if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+                foPathRelinking = truncate_path_relink(s2, s1, truncate, cron, tempoMax);
                 elites.inserirElite(s2);
                 if(foEstrela - 1e-9 > foPathRelinking){
                     foEstrela = foPathRelinking;
@@ -189,16 +197,14 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
                 }
             }
             else{
-                foPathRelinking = truncate_path_relink(s, s2, truncate);
-                elites.inserirElite(s);
+                foPathRelinking = truncate_path_relink(s1, s2, truncate, cron, tempoMax);
+                elites.inserirElite(s1);
                 if(foEstrela - 1e-9 > foPathRelinking){
                     foEstrela = foPathRelinking;
-                    sEstrela = s; 
+                    sEstrela = s1; 
                 }
             }
         }
-        
-        fo = s.getFAvaliacao(); // Atualiza fo caso o s tenha sido alterado no path relinking
 
         if(fo < foEstrela - 1e-9){
             foEstrela = fo;

@@ -16,6 +16,7 @@
 #include "meta_heuristicas/simulatedAnnealing.h"
 #include "meta_heuristicas/ils.h"
 #include "meta_heuristicas/busca_tabu.h"
+#include "meta_heuristicas/BRKGA.hpp"
 
 
 void imprimeSolucao(const Instancia &inst, Solucao &s);
@@ -235,9 +236,9 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
 
           int tamanhoElite = 5;
-          double truncate = 1.0, idMin = 0.3;
+          double truncate = 1.0, idMin = 0.3, chancePR = 0.7;
           busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite,
-                                 idMin, truncate);
+                                 idMin, truncate, chancePR);
 
           std::cout << "\nSolucao da Busca Tabu com Path Relinking:\n";
           break;
@@ -254,18 +255,43 @@ int main(int argc, char const *argv[]){
         break;
       }
 
-      case 8: { // Imprimir solução atual;
+      case 8: { // BRKGA
+        std::cout << "\nBRKGA:\n";
+        cron = new Cronometro();
+        int tamanhoPop = 100;
+        double porcentagemElite = 0.2;
+        double porcentagemMutante = 0.1;
+        double chanceHerdar = 0.7;
+        double nPR = 0.5;
+        
+        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, nPR, tempoMAX);
+
+        std::cout << "\nSolucao do BRKGA:\n";
+
+
+        if(cron != nullptr){
+          std::cout << std ::fixed << std::setprecision(8)
+                    << "Tempo de execução = " << cron->segundosDecorridos()
+                    << "s\n";
+          delete cron;
+          cron = nullptr;
+        }
+        imprimeSolucao(inst, s);
+        break;
+      }
+
+      case 9: { // Imprimir solução atual;
         std::cout << "\nSolucao atual:\n";
         imprimeSolucao(inst, s);
         break;
       }
 
-      case 9: { // Imprimir informações da Instância
+      case 10: { // Imprimir informações da Instância
         std::cout << "\nInstância:\n" << inst << std::endl;
         break;
       }
 
-      case 10: {
+      case 11: {
         validaEImprimeSolucao(inst, s);
         break;
       }

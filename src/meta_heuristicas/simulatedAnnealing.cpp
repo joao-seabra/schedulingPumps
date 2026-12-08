@@ -6,6 +6,7 @@
 #include "../definicao_problema/solucao.h"
 #include "../utilitarios/aleatorio.h"
 #include "../utilitarios/cronometro.h"
+#include "../refinamento/descida.h"
 #include "path_relink.hpp"
 
 double vizinhoSimulatedAnnealing(Instancia &inst, Solucao &s, int &i, int &multiplicador);
@@ -111,10 +112,17 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
 {
   Cronometro cron;
   ElitePathRelink elites(tamanhoElite, idMin);
+
+  int nTemp = 1; // prevê quantas vezes a temperatura inicial vai ser decrementada por alpha
+  if(tempInicial > tempFinal && alpha > 0.0 && alpha < 1.0){
+    nTemp = static_cast<int>(std::ceil(std::log(tempFinal / tempInicial) / std::log(alpha)));
+  }
+
   while(cron.segundosDecorridos() <= tempoMax){
     Solucao sEstrela = s;
     
     double temperatura = tempInicial;
+    int contTemp = 0; // conta quantos níveis de temperatura passou
   
     double chanceAceitacao, aceitacao, delta;
     double foVizinho = s.getFAvaliacao();
@@ -126,10 +134,10 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
   
         if(foVizinho < s.getFAvaliacao()){
           s.movimento(i, multiplicador);
-          
           if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
             sEstrela = s;
-          }
+
+          }            
         }
         else{
           delta = foVizinho - s.getFAvaliacao();
@@ -142,34 +150,25 @@ double simulatedAnnealing_path_relinking(Instancia &inst, Solucao &s, double alp
           }
         }
       }
-
-      bool elite = elites.inserirElite(s);
-      if(!elite){
-        Solucao s1 = s;
-        Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
-          if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-              double fo2 = truncate_path_relink(s2, s1, truncate);
-              elites.inserirElite(s2);
-              if(sEstrela.getFAvaliacao() - 1e-9 > fo2){
-                sEstrela = s2; 
-              }
-          }
-          else{
-            truncate_path_relink(s1, s2, truncate);
-            elites.inserirElite(s1);
-            if(s1.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
-              sEstrela = s1;
-            }
-          }
+      
+      if(contTemp >= nTemp / 2){
+        // Começa a guardar elites somente em temperaturas mais baixas
+        Solucao sLinha = s;
+        firstImprovement(inst, sLinha);
+        if(sLinha.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9){
+          sEstrela = sLinha;
+        }
+        elites.inserirElite(sLinha);
       }
-  
+
       temperatura *= alpha;
+      contTemp++;
     }
                             
     s = sEstrela;
     const std::vector<Solucao> copiaElite = elites.listaElite;
     for(const Solucao &sElite : copiaElite){
-      truncate_path_relink(s, sElite, truncate);
+      truncate_path_relink(s, sElite, truncate, cron, tempoMax);
       elites.inserirElite(s);
       if(s.getFAvaliacao() < sEstrela.getFAvaliacao() - 1e-9) {
         sEstrela = s;

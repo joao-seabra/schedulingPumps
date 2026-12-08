@@ -86,25 +86,15 @@ double ils_path_relinking(Instancia &inst, Solucao &s, int vezesMax, int nivelMa
     sLinha = perturbacao(inst, s, nivel);
     firstImprovement(inst, sLinha);
 
-    bool elite = elites.inserirElite(sLinha);
-    if(!elite){
-        Solucao s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
-        if(sLinha.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
-          double fo2 = truncate_path_relink(s2, sLinha, truncate);
-          elites.inserirElite(s2);
-          if(s.getFAvaliacao() - 1e-9 > fo2){
-            s = s2; 
-            nivel = 1;
-            contNivel = 1;
-          }
-        }
-        else{
-          truncate_path_relink(sLinha, s2, truncate);
-          elites.inserirElite(sLinha);
-        }
-    }
+    elites.inserirElite(sLinha);
 
     if(sLinha.getFAvaliacao() < s.getFAvaliacao() - 1e-9){
+      int membroElite = (elites.getNumElementos() > 1) ? 
+      inteiroAleatorio(1, elites.getNumElementos() - 1) : 0; 
+      // garante não acertar sLinha (por ser a melhor solução conhecida)
+      Solucao s2 = elites.listaElite.at(membroElite);
+      truncate_path_relink(sLinha, s2, truncate, cron, tempoMax);
+      elites.inserirElite(sLinha);
       s = sLinha;
       nivel = 1;
       contNivel = 1;

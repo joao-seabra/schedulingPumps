@@ -15,13 +15,14 @@ int menuPrincipal()
                    << "                5. Simulated Annealing \n"
                    << "                6. ILS \n"
                    << "                7. Busca Tabu \n"
-                   << "                8. Imprimir solução atual \n"
-                   << "                9. Imprimir Informações da Instância \n"
-                   << "                10. Imprimir Informações dos níveis dos reservatorios \n"
+                   << "                8. BRKGA \n"
+                   << "                9. Imprimir solução atual \n"
+                   << "                10. Imprimir Informações da Instância \n"
+                   << "                11. Imprimir Informações dos níveis dos reservatorios \n"
                    << "                0. Sair \n"
                    << "                Escolha: ";
         std::cin >> escolha;
-    } while (escolha < 0 || escolha > 10);
+    } while (escolha < 0 || escolha > 11);
     return escolha;
 }
 
