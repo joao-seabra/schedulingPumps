@@ -1,0 +1,4 @@
+id,variaveis,reservatorios,alpha,rho,pico_cap,banda_h,razao_tarifa,f_mip,limite_inferior,limite_lp,provado,tempo_mip_s,interrupcoes,parcela_inter,bb_niveis_ok,bb_deficit_final,bb_f,reducoes_rho,tentativa
+C01,72,1,0.6,0.40,0.80,4.00,5.3,0.166980,0.166980,0.158591,1,3.7,8,0.145,1,0.00,0.380642,0,0
+C02,96,1,0.6,0.65,1.93,9.00,5.3,0.262076,0.262076,0.254611,1,5.1,5,0.043,0,2442.89,40910804.449002,0,0
+C03,120,2,0.6,0.60;0.45,1.71;0.93,3.50;8.00,5.3,0.228842,0.228842,0.226750,1,1.2,5,0.040,0,11.39,659081.234518,0,0
