@@ -5,7 +5,7 @@ class Solucao;
 class Instancia;
 
 double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoElite, 
-  double tamanhoMutante, double chanceDeHerdarElite, double tempoMax);
+  double tamanhoMutante, double chanceDeHerdarElite, double nPR, double tempoMax);
 
 
 #endif

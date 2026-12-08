@@ -22,7 +22,7 @@ case "$METODO" in
   ils)      FIXED="--metodo 2 --pr 0"; BUDGET=800  ;;
   ils_pr)   FIXED="--metodo 2 --pr 1"; BUDGET=1500 ;;
   tabu)     FIXED="--metodo 3 --pr 0"; BUDGET=600  ;;
-  tabu_pr)  FIXED="--metodo 3 --pr 1"; BUDGET=1200 ;;
+  tabu_pr)  FIXED="--metodo 3 --pr 1"; BUDGET=1700 ;;
   brkga)    FIXED="--metodo 4 --pr 0"; BUDGET=1500 ;;
   *) echo "Metodo invalido: $METODO"; exit 1 ;;
 esac

@@ -41,12 +41,14 @@ int main(int argc, char* argv[]) {
 
   // --- Busca Tabu ---
   int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
+  double chancePR = 0.7;
 
   // ---BRKGA---
   int tamanhoPop = 100;
   double porcentagemElite = 0.2;
   double porcentagemMutante = 0.1;
   double chanceHerdar = 0.7;
+  double nPR = 0.5;
 
   // --- Path Relinking ---
   int    tamanhoElite = 6;
@@ -74,14 +76,16 @@ int main(int argc, char* argv[]) {
 
   app.add_option("--vezesmax", vezesMax, "ILS: vezes no mesmo nivel");
   app.add_option("--nivelmax", nivelMax, "ILS: nivel maximo de perturbacao");
-
+  
   app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
-                 "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+            "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+  app.add_option("--chancePR", chancePR, "Busca Tabu com PR: chance de fazer um PR por passo");
 
   app.add_option("--tamanhoPop", tamanhoPop, "BRKGA: tamanho da população");
   app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: porcentagem da população mantida elite");
   app.add_option("--porcentagemMutante", porcentagemMutante, "BRKGA: porcentagem da populção mutante");
   app.add_option("--chanceHerdar", chanceHerdar, "BRKGA: Bias para herdar características do pai elite");
+  app.add_option("--nPR", nPR, "BRKGA: porcentagem de membros da elite que sofrem PR");
 
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
@@ -133,12 +137,13 @@ int main(int argc, char* argv[]) {
       break;
     case 3: // Busca Tabu
       if (usaPR)
-        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate);
+        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate, chancePR);
       else
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
     case 4:
-      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, tempoMax);
+      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 
+        nPR, tempoMax);
       break;
     default:
       break;

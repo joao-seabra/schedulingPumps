@@ -236,9 +236,9 @@ int main(int argc, char const *argv[]){
           cron = new Cronometro();
 
           int tamanhoElite = 5;
-          double truncate = 1.0, idMin = 0.3;
+          double truncate = 1.0, idMin = 0.3, chancePR = 0.7;
           busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite,
-                                 idMin, truncate);
+                                 idMin, truncate, chancePR);
 
           std::cout << "\nSolucao da Busca Tabu com Path Relinking:\n";
           break;
@@ -262,8 +262,9 @@ int main(int argc, char const *argv[]){
         double porcentagemElite = 0.2;
         double porcentagemMutante = 0.1;
         double chanceHerdar = 0.7;
+        double nPR = 0.5;
         
-        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, tempoMAX);
+        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, nPR, tempoMAX);
 
         std::cout << "\nSolucao do BRKGA:\n";
 
