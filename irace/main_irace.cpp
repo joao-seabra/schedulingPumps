@@ -13,6 +13,7 @@
 #include "../src/meta_heuristicas/simulatedAnnealing.h"
 #include "../src/meta_heuristicas/ils.h"
 #include "../src/meta_heuristicas/busca_tabu.h"
+#include "../src/meta_heuristicas/BRKGA.hpp"
 
 // Calibracao via irace. Solucao inicial: SEMPRE Bang-Bang.
 // Saida (stdout): somente o custo final, em notacao fixa (sem 'e+06').
@@ -40,6 +41,12 @@ int main(int argc, char* argv[]) {
 
   // --- Busca Tabu ---
   int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
+
+  // ---BRKGA---
+  int tamanhoPop = 100;
+  double porcentagemElite = 0.2;
+  double porcentagemMutante = 0.1;
+  double chanceHerdar = 0.7;
 
   // --- Path Relinking ---
   int    tamanhoElite = 6;
@@ -70,6 +77,12 @@ int main(int argc, char* argv[]) {
 
   app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
                  "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+
+  app.add_option("--tamanhoPop", tamanhoPop, "BRKGA: tamanho da população");
+  app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: porcentagem da população mantida elite");
+  app.add_option("--porcentagemMutante", porcentagemMutante, "BRKGA: porcentagem da populção mutante");
+  app.add_option("--chanceHerdar", chanceHerdar, "BRKGA: Bias para herdar características do pai elite");
+
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
   app.add_option("--idmin", idMin, "Path Relinking: indice de diferenca minimo");
@@ -123,6 +136,9 @@ int main(int argc, char* argv[]) {
         foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate);
       else
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
+      break;
+    case 4:
+      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, tempoMax);
       break;
     default:
       break;
