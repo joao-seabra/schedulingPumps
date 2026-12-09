@@ -7,3 +7,5 @@ exe
 *.stderr
 *.stdout
 /.vscode
+/resultados_completo
+/resultados_teste
