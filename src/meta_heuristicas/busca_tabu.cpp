@@ -185,7 +185,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
             do{
               s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
               tentativas++;
-            }while(s2 == s || tentativas < elites.getNumElementos());
+            }while(s2 == s && tentativas < elites.getNumElementos());
 
             double foPathRelinking;
             if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){

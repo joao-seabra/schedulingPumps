@@ -156,10 +156,18 @@ int main(int argc, char const *argv[]){
           break;
 
           case 2: // com path relinking
-          cron = new Cronometro();
+          saMAX = 1870;
+          alphaSA = 0.995;
+          tempFinal = 1e-4;
+          beta = 1.55;
+          gamma = 0.375;
+          tempInicial = temperaturaInicial(inst, s, beta, gamma, saMAX);
+          
+          
+          int tamanhoElite = 20;
+          double truncate = 0.75, idMin = 0.016;
 
-          int tamanhoElite = 6;
-          double truncate = 1.0, idMin = 0.3;
+          cron = new Cronometro();
           simulatedAnnealing_path_relinking(inst, s, alphaSA, saMAX, tempoMAX, 
             tempInicial, tempFinal, tamanhoElite, idMin, truncate);
 

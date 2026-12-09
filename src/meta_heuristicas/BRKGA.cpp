@@ -76,6 +76,10 @@ double brkga(Instancia &inst, Solucao &s, int tamanhoPopulacao, double tamanhoEl
   pop = proxPop;
   }
 
+  for(const Individuo &ind : pop){
+    if(ind.first.getFAvaliacao() < sEstrela.getFAvaliacao()) 
+      sEstrela = ind.first; // procura por um possível melhor indivíduo na população
+  }
   s = sEstrela;
 
   return s.getFAvaliacao();
