@@ -1,0 +1,170 @@
+# Experimentos — Scheduling de Bombas Hidráulicas
+
+Executa as metaheurísticas do projeto sobre as instâncias G01–G10 e exporta os resultados em CSV: FO média, melhor FO, duração, melhor solução e dados de convergência.
+
+## Métodos
+
+`SA`, `SA_pr`, `ILS`, `ILS_pr`, `TABU`, `TABU_pr`, `BRKGA`, `BRKGA_pr` (o sufixo `_pr` indica path relinking).
+
+Todos partem da solução **Bang-Bang** (a mesma usada na calibração com irace) e param por **tempo de parede**. Para o SA, o cálculo da temperatura inicial conta dentro do limite.
+
+## Requisitos
+
+- `g++` com suporte a C++17
+- Python 3.8 ou superior (somente biblioteca padrão)
+
+## Instalação
+
+Extraia a pasta `experimentos/` na **raiz do projeto**, ao lado de `src/` e `Instancia/`:
+
+```
+schedulingPumps_git/
+├── src/
+├── Instancia/
+└── experimentos/
+    ├── executar_experimento.py
+    ├── main_experimento.cpp
+    ├── rastreador.h
+    └── README.md
+```
+
+Os fontes de `src/` **não são alterados**. A cada execução o script copia `src/` para `<pasta>/build/`, insere os ganchos de rastreamento na cópia de `solucao.cpp` e compila `build/experimento`. Se `solucao.cpp` mudar a ponto de os ganchos não encontrarem seus pontos de inserção, o script aborta com uma mensagem.
+
+## Uso
+
+```bash
+# Teste rápido (cerca de 1 min): G01 e G10, 2 sementes, limites de 0,5 e 1 s
+python3 experimentos/executar_experimento.py --perfil teste
+
+# Experimento completo (cerca de 1 h com 3 processos)
+python3 experimentos/executar_experimento.py --perfil completo --jobs 3
+
+# Refazer apenas os CSVs a partir dos resultados já gerados
+python3 experimentos/executar_experimento.py --perfil completo --so-analise
+```
+
+### Perfis
+
+| | `teste` | `completo` |
+|---|---|---|
+| Instâncias | G01, G10 | G01–G10 |
+| Sementes por método e instância | 2 | 30 (1 a 30) |
+| Limites de tempo | 0,5 s e 1 s | 1 s, 2 s e 5 s |
+| Referência (tempo / sementes) | 2 s / 1 | 10 s / 3 (sementes 1001 a 1003) |
+
+### Opções
+
+| Opção | Descrição |
+|---|---|
+| `--perfil {teste,completo}` | Perfil base (padrão: `teste`). |
+| `--pasta DIR` | Pasta de saída (padrão: `resultados_<perfil>`). |
+| `--jobs N` | Processos em paralelo (padrão: mín(4, núcleos − 1)). |
+| `--instancias G01 G02 ...` | Sobrescreve a lista de instâncias (ex.: para incluir a G11). |
+| `--metodos SA ILS ...` | Sobrescreve a lista de métodos. |
+| `--sementes N` | Sobrescreve o número de sementes (1..N). |
+| `--limites 1 2 5` | Sobrescreve os limites; **o maior é o tempo real das execuções**. |
+| `--tempo-ref S` | Tempo das execuções de referência; `0` desliga. |
+| `--sementes-ref N` | Número de sementes da referência. |
+| `--so-analise` | Não executa nada; apenas regera os CSVs. |
+
+### Boas práticas de execução
+
+- A parada é por tempo, então processos disputando CPU distorcem os resultados. Use `--jobs` **menor ou igual ao número de núcleos físicos menos 1** e não use a máquina para outras tarefas durante a rodada.
+- Se a execução for interrompida, rode **o mesmo comando** de novo: apenas as execuções que faltam são refeitas.
+- A pasta guarda uma impressão digital da configuração (parâmetros, instâncias, código-fonte e script). Se algo disso mudou, o script se recusa a misturar resultados e pede outra `--pasta`.
+
+## Parâmetros dos métodos
+
+Definidos em `PARAMETROS`, no início de `executar_experimento.py`. Permanecem fixos em todas as repetições; apenas a semente varia.
+
+| Método | Parâmetros |
+|---|---|
+| SA | `samax`=2930, `alpha`=0,995, `tempfinal`=1e-5, `beta`=1,787, `gamma`=0,079 |
+| SA_pr | **provisório**: os do SA, mais `tamanhoelite`=6, `idmin`=0,3, `truncate`=1,0 |
+| ILS | `vezesmax`=14, `nivelmax`=7 |
+| ILS_pr | `vezesmax`=5, `nivelmax`=9, `tamanhoelite`=17, `idmin`=0,18, `truncate`=0,43 |
+| TABU | `divisor`=1 (lista tabu = \|vetor\| / divisor) |
+| TABU_pr | `divisor`=1, `chancepr`=0,137, `tamanhoelite`=12, `idmin`=0,1837, `truncate`=0,72 |
+| BRKGA | `pop`=2250, `elite`=0,2555, `mutante`=0,126, `herdar`=0,73 |
+| BRKGA_pr | `pop`=420, `elite`=0,12, `mutante`=0,13, `herdar`=0,54, `npr`=0,013 |
+
+Função objetivo: peso da energia = 0,6, `quant_min` = 10.
+
+> **Atenção:** o SA_pr ainda não foi calibrado. Rode `make irace METODO=sa_pr` e atualize os valores acima antes da rodada definitiva. O script imprime um aviso enquanto isso não for feito.
+
+## Como as medições são feitas
+
+- **Cronômetro:** inicia depois da leitura da instância e da construção Bang-Bang. `duracao_s` é o tempo de parede do método.
+- **Semente:** `semente(seed)` é chamada antes da construção, como em `main_irace.cpp`.
+- **Convergência:** cada vez que uma solução avaliada tem FO menor que a melhor vista até então, o programa registra tempo, número de avaliações, FO, energia e interrupções. O ponto `t≈0` é a solução Bang-Bang.
+- **Avaliações:** conta cada cálculo de FO (cálculos de delta de movimento e avaliações completas).
+- **Limites menores que o máximo:** os métodos usam o tempo apenas como critério de parada, então a curva de uma execução de 5 s contém o que uma execução de 1 s ou 2 s com a mesma semente teria encontrado. O `resumo.csv` lê esses limites da curva (`origem = curva`); o limite máximo usa a solução realmente retornada (`origem = retorno`).
+- **Verificação:** o programa reavalia do zero a solução final e a melhor encontrada. Se a FO incremental diferir da reavaliada, a execução é rejeitada.
+- **Reprodutibilidade:** como a parada é por tempo, repetir a mesma semente pode dar resultados ligeiramente diferentes.
+
+## Arquivos gerados
+
+```
+resultados_<perfil>/
+├── metadados.json      configuração, parâmetros, máquina, impressão digital
+├── bruto/              um .json por execução (curva e soluções completas)
+├── build/              cópia instrumentada do código e o executável
+└── csv/                arquivos de análise (abaixo)
+```
+
+Os CSVs usam vírgula como separador e ponto como decimal.
+
+Definição usada em todos os arquivos: `gap_pct = 100 · (FO − FO_ref) / FO_ref`, onde `FO_ref` é a melhor FO já avaliada na instância, entre todos os métodos, fases e sementes (principal e referência).
+
+### `execucoes.csv` — uma linha por execução
+
+| Coluna | Significado |
+|---|---|
+| `id_execucao`, `fase`, `instancia`, `metodo`, `semente` | Identificação (`fase` = `principal` ou `referencia`). |
+| `limite_s`, `duracao_s` | Limite nominal e duração real. |
+| `avaliacoes` | Avaliações de FO realizadas. |
+| `fo_inicial` | FO da solução Bang-Bang. |
+| `fo_retornada` | FO da solução que o método devolveu. |
+| `fo_melhor_avaliada` | Menor FO avaliada durante a execução. |
+| `gap_pct` | Gap de `fo_retornada` para a melhor FO da instância. |
+| `tempo_ate_melhor_s` | Instante em que a melhor FO foi encontrada. |
+| `viavel` | 1 se a solução retornada respeita os limites do reservatório. |
+| `energia`, `interrupcoes` | Custo de energia e número de interrupções da solução retornada. |
+| `excedente`, `falta`, `deficit_final` | Violações de nível da solução retornada. |
+
+`fo_retornada` e `fo_melhor_avaliada` deveriam coincidir. Diferenças indicam que o método descartou uma solução que ele mesmo havia avaliado.
+
+### `resumo.csv` — instância × método × limite (30 sementes)
+
+`instancia`, `metodo`, `limite_s`, `origem`, `n`, `fo_media`, `fo_mediana`, `fo_desvio`, `fo_iqr`, `fo_min`, `fo_max`, `gap_medio_pct`, `viaveis_pct` e `duracao_media_s`. As duas últimas só são preenchidas no limite máximo.
+
+### `tabela_fo_media.csv`
+
+FO média no limite máximo, com instâncias nas linhas e métodos nas colunas.
+
+### `melhor_por_instancia.csv`
+
+Melhor FO encontrada em cada instância (qualquer método, fase ou semente), com `metodo`, `fase`, `semente`, `tempo_encontrada_s`, `viavel`, `energia`, `interrupcoes` e `id_execucao`.
+
+### `melhores_solucoes.csv` e `melhores_solucoes_vetores.csv`
+
+A primeira traz, para cada par instância × método, a melhor solução avaliada (mesmas colunas do arquivo anterior). A segunda traz essas soluções em formato longo: `instancia`, `metodo`, `bomba`, `hora`, `minutos` (0 a 60 por hora e bomba).
+
+### `convergencia.csv` — uma linha por melhora
+
+`id_execucao`, `fase`, `instancia`, `metodo`, `semente`, `ponto`, `tempo_s`, `avaliacoes`, `fo`, `gap_pct`, `energia`, `interrupcoes`. Serve para curvas individuais e para convergência por avaliações.
+
+### `convergencia_media.csv` — curva agregada pronta para gráficos
+
+Só execuções principais. Para cada instância × método, em uma grade de tempo comum (101 pontos lineares até o limite máximo mais pontos logarítmicos a partir de 1 ms): `tempo_s`, `n`, `fo_media`, `fo_mediana`, `fo_min`, `fo_max`, `gap_medio_pct`. O valor em cada instante é a melhor FO que cada execução já tinha alcançado até ali.
+
+## Observações para a análise
+
+- Em algumas instâncias (por exemplo G02) a solução Bang-Bang inicial é inviável e tem FO da ordem de 10⁶. Em gráficos de convergência use escala logarítmica ou omita o ponto inicial.
+- A G11 existe em `Instancia/Gerados/` mas não faz parte da configuração padrão. Instâncias de calibração (`C01`–`C03`) e `T1R2B`, `T2`, `T3` não devem ser usadas na comparação, pois foram usadas no irace.
+- O BRKGA não compara a última geração com a melhor solução antes de retornar, o que pode fazer `fo_retornada` ser pior que `fo_melhor_avaliada` (visto em limites curtos). Confira essa diferença no `execucoes.csv` e decida se corrige o código antes da rodada definitiva.
+- Para uma melhor FO de referência mais forte, aumente `--tempo-ref` (por exemplo 60).
+
+## Estimativa de tempo
+
+Com 4 processos, o perfil completo leva cerca de 50 min nas execuções principais (8 métodos × 10 instâncias × 30 sementes × 5 s) mais cerca de 10 min de referência. O script mostra a estimativa antes de começar.
