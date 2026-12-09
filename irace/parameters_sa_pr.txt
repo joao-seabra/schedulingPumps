@@ -10,6 +10,6 @@ beta             "--beta "            r     (1.01, 2.00)
 gamma            "--gamma "           r     (0.05, 0.99)               
 
 # Path Relinking
-tamanhoelite     "--tamanhoelite "    i     (2, 20)
+tamanhoelite     "--tamanhoelite "    i     (18, 35)
 idmin            "--idmin "           r     (0.01, 0.50)
 truncate         "--truncate "        r     (0.10, 1.00)
