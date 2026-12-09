@@ -165,6 +165,64 @@ Só execuções principais. Para cada instância × método, em uma grade de tem
 - O BRKGA não compara a última geração com a melhor solução antes de retornar, o que pode fazer `fo_retornada` ser pior que `fo_melhor_avaliada` (visto em limites curtos). Confira essa diferença no `execucoes.csv` e decida se corrige o código antes da rodada definitiva.
 - Para uma melhor FO de referência mais forte, aumente `--tempo-ref` (por exemplo 60).
 
+## Análise dos resultados
+
+Depois que o executor terminar, `analisar_resultados.py` lê os CSVs e gera figuras, tabelas de testes estatísticos e um relatório.
+
+```bash
+python3 -m pip install numpy pandas scipy matplotlib
+python3 experimentos/analisar_resultados.py --pasta resultados_completo
+```
+
+A saída vai para `resultados_completo/analise/` (`figuras/`, `tabelas/` e `relatorio.md`).
+
+| Opção | Descrição |
+|---|---|
+| `--pasta DIR` | Pasta de resultados (a que contém `csv/`). Obrigatória. |
+| `--saida DIR` | Pasta de saída (padrão: `<pasta>/analise`). |
+| `--limite S` | Limite de tempo usado nos testes e nas figuras de RPD (padrão: o maior). |
+| `--alpha A` | Nível de significância (padrão: 0,05). |
+| `--formatos png pdf svg` | Formatos das figuras (padrão: `png`). |
+| `--escala-x {log,linear}` | Eixo do tempo nas curvas de convergência (padrão: `log`). |
+| `--escala-y {symlog,log,linear}` | Eixo y das curvas (padrão: `symlog`). |
+| `--ymax Y` | Limite superior do eixo y nas curvas, em % (padrão: automático). |
+
+**RPD:** `RPD = 100 · (f − f_bk) / f_bk`, com `f_bk` a melhor FO conhecida da instância (`melhor_por_instancia.csv`). Para a média, `f` é a FO média: `RPD_médio = 100 · (f_médio − f_bk) / f_bk`. Nas curvas, o eixo y recorta o início (Bang-Bang inviável, RPD enorme) para destacar a região final; use `--ymax` para controlar.
+
+### Figuras (`analise/figuras/`)
+
+| Arquivo | Conteúdo |
+|---|---|
+| `convergencia_<instância>` | RPD médio × tempo por método, com faixa interquartil. |
+| `convergencia_todas_tempo`, `convergencia_todas_avaliacoes` | Todas as instâncias em uma figura, por tempo e por número de avaliações. |
+| `convergencia_geral_tempo`, `convergencia_geral_avaliacoes` | Média sobre as instâncias. |
+| `rpd_mapa_de_calor`, `rpd_barras`, `rpd_boxplots` | RPD médio por instância e método; barras com desvio padrão; distribuição por execução. |
+| `rpd_vs_limite` | Sensibilidade ao limite de tempo (se houver mais de um limite). |
+| `diagrama_diferenca_critica` | Ranks médios com a diferença crítica de Nemenyi. |
+| `matriz_vitorias_mannwhitney` | Em quantas instâncias cada método vence outro de forma significativa. |
+
+Métodos com o mesmo nome base têm a mesma cor, e a versão com path relinking é tracejada (ou hachurada, nas barras e boxplots).
+
+### Testes estatísticos (`analise/tabelas/`)
+
+| Nível | Paramétrico | Não paramétrico |
+|---|---|---|
+| Pressupostos, por instância | Shapiro-Wilk (normalidade), Levene/Brown-Forsythe (variâncias) | |
+| Global, por instância (amostras independentes) | ANOVA e ANOVA de Welch | Kruskal-Wallis |
+| Pares, por instância (Holm em todos os pares) | t de Welch | Mann-Whitney, δ de Cliff e A12 |
+| Global, entre instâncias (instância = bloco) | ANOVA de medidas repetidas | Friedman e Iman-Davenport |
+| Pares, entre instâncias (Holm) | t pareado | Wilcoxon e Nemenyi |
+
+Tabelas adicionais: `rpd_por_instancia` (RPD médio, desvio, mediana, IQR, mínimo e máximo, para cada limite), `rpd_geral`, `ranking_medio`, e `efeito_path_relinking_por_instancia` / `efeito_path_relinking_global`, que comparam cada método com a sua versão `_pr`.
+
+O `relatorio.md` resume tudo isso em texto, sem conclusões sobre superioridade; ele apenas reporta os resultados dos testes.
+
+**Limitações a considerar ao interpretar:**
+
+- Entre instâncias, com N = 10, o Wilcoxon exato bilateral tem p mínimo de cerca de 0,002. Com 28 pares, o ajuste de Holm pode impedir qualquer resultado significativo; nesse caso use o diagrama de diferença crítica ou as comparações por instância.
+- A ANOVA de medidas repetidas não corrige a esfericidade.
+- Nos limites menores que o máximo, as FOs vêm da curva de convergência e não da solução retornada.
+
 ## Estimativa de tempo
 
 Com 4 processos, o perfil completo leva cerca de 50 min nas execuções principais (8 métodos × 10 instâncias × 30 sementes × 5 s) mais cerca de 10 min de referência. O script mostra a estimativa antes de começar.
