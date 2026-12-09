@@ -39,11 +39,11 @@ PARAMETROS = {
 INSTANCIAS = [f"G{i:02d}" for i in range(1, 11)]
 
 PERFIS = {
-    "teste":    dict(instancias=["G01", "G10"], sementes=2, limites=[0.5, 1], tempo_ref=5, sementes_ref=1),
+    "teste":    dict(instancias=["G01", "G10"], sementes=3, limites=[0.5, 1], tempo_ref=5, sementes_ref=1),
     "completo": dict(instancias=INSTANCIAS, sementes=30, limites=[1, 2, 5], tempo_ref=10, sementes_ref=3),
 }
 
-# Linhas inseridas numa COPIA de solucao.cpp (os fontes originais nao mudam).
+# Linhas inseridas numa COPIA de solucao.cpp (o arquivo original nao muda).
 GANCHOS = [
     ("  vetorSolucao[i] = result;",
      "\n  rastreador.registra(vetorSolucao, fAvaliacao, custoEnergia, nInterrupcoes);"),
@@ -55,26 +55,44 @@ GANCHOS = [
 ]
 
 
-def compilar(saida):
-    build = saida / "build"
-    shutil.rmtree(build, ignore_errors=True)
-    shutil.copytree(RAIZ / "src", build / "src")
-    shutil.copy(AQUI / "rastreador.h", build / "src")
+def hash_codigo():
+    """Impressao digital de tudo que entra no executavel."""
+    h = hashlib.sha256(json.dumps(GANCHOS).encode())
+    for p in sorted([*(RAIZ / "src").rglob("*"), AQUI / "main_experimento.cpp", AQUI / "rastreador.h"]):
+        if p.is_file():
+            h.update(p.read_bytes())
+    return h.hexdigest()
 
-    alvo = build / "src" / "definicao_problema" / "solucao.cpp"
-    codigo = alvo.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+def compilar(saida):
+    """Compila o experimento. Usa o src/ original; so o solucao.cpp e patchado."""
+    build = saida / "build"
+    exe = build / ("experimento.exe" if os.name == "nt" else "experimento")
+    marca = build / "codigo.sha256"
+    digital = hash_codigo()
+    if exe.exists() and marca.exists() and marca.read_text() == digital:
+        print("Executavel atualizado, compilacao dispensada.")
+        return exe
+
+    shutil.rmtree(build, ignore_errors=True)
+    build.mkdir(parents=True)
+
+    original = RAIZ / "src" / "definicao_problema" / "solucao.cpp"
+    codigo = original.read_bytes().decode("utf-8").replace("\r\n", "\n")
     for ancora, extra in GANCHOS:
         if codigo.count(ancora) != 1:
             sys.exit(f"solucao.cpp mudou: nao encontrei exatamente uma vez a linha:\n{ancora}")
         codigo = codigo.replace(ancora, ancora + extra)
-    alvo.write_text('#include "rastreador.h"\n' + codigo, encoding="utf-8")
+    patchado = build / "solucao_instrumentada.cpp"
+    patchado.write_text('#include "rastreador.h"\n' + codigo, encoding="utf-8")
 
-    fontes = [p for p in (build / "src").rglob("*.cpp") if p.name != "main.cpp"]
-    exe = build / ("experimento.exe" if os.name == "nt" else "experimento")
-    cmd = ["g++", "-std=c++17", "-O2", f"-I{build / 'src'}", *map(str, fontes),
-           str(AQUI / "main_experimento.cpp"), "-o", str(exe)]
+    fontes = [p for p in (RAIZ / "src").rglob("*.cpp") if p.name not in ("main.cpp", "solucao.cpp")]
+    cmd = ["g++", "-std=c++17", "-O2", f"-I{RAIZ / 'src'}", f"-I{RAIZ / 'src' / 'definicao_problema'}",
+           f"-I{AQUI}", *map(str, fontes), str(patchado), str(AQUI / "main_experimento.cpp"),
+           "-o", str(exe)]
     print("Compilando...", flush=True)
     subprocess.run(cmd, check=True)
+    marca.write_text(digital)
     return exe
 
 

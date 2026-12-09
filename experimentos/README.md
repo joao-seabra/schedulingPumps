@@ -28,7 +28,7 @@ schedulingPumps_git/
     └── README.md
 ```
 
-Os fontes de `src/` **não são alterados**. A cada execução o script copia `src/` para `<pasta>/build/`, insere os ganchos de rastreamento na cópia de `solucao.cpp` e compila `build/experimento`. Se `solucao.cpp` mudar a ponto de os ganchos não encontrarem seus pontos de inserção, o script aborta com uma mensagem.
+Os fontes de `src/` **não são alterados nem copiados**, com uma exceção: o script gera `<pasta>/build/solucao_instrumentada.cpp`, uma cópia de `solucao.cpp` com os ganchos de rastreamento, e compila `build/experimento` usando essa cópia no lugar do original e os demais arquivos direto de `src/`. A compilação é pulada quando o executável já existe e o código (`src/`, `main_experimento.cpp`, `rastreador.h`) não mudou. Se `solucao.cpp` mudar a ponto de os ganchos não encontrarem seus pontos de inserção, o script aborta com uma mensagem.
 
 ## Uso
 
@@ -108,7 +108,7 @@ Função objetivo: peso da energia = 0,6, `quant_min` = 10.
 resultados_<perfil>/
 ├── metadados.json      configuração, parâmetros, máquina, impressão digital
 ├── bruto/              um .json por execução (curva e soluções completas)
-├── build/              cópia instrumentada do código e o executável
+├── build/              solucao_instrumentada.cpp e o executável
 └── csv/                arquivos de análise (abaixo)
 ```
 
