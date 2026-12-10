@@ -32,7 +32,8 @@ PARAMETROS = {
     "ILS": dict(vezesmax=14, nivelmax=7),
     "ILS_pr": dict(vezesmax=5, nivelmax=9, tamanhoelite=17, idmin=0.18, truncate=0.43),
     "TABU": dict(divisor=1),
-    "TABU_pr": dict(divisor=1, chancepr=0.137, tamanhoelite=12, idmin=0.1837, truncate=0.72),
+    #"TABU_pr": dict(divisor=1, chancepr=0.137, tamanhoelite=12, idmin=0.1837, truncate=0.72),
+    "TABU_pr": dict(divisor=1, iterAtivRC=100, iteracoesRC=4, tamanhoelite=5, idmin=0.14, truncate=0.55),
     "BRKGA": dict(pop=2250, elite=0.2555, mutante=0.126, herdar=0.73),
     "BRKGA_pr": dict(pop=420, elite=0.12, mutante=0.13, herdar=0.54, npr=0.013),
 }
