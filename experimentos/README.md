@@ -181,11 +181,25 @@ A saída vai para `resultados_completo/analise/` (`figuras/`, `tabelas/` e `rela
 | `--pasta DIR` | Pasta de resultados (a que contém `csv/`). Obrigatória. |
 | `--saida DIR` | Pasta de saída (padrão: `<pasta>/analise`). |
 | `--limite S` | Limite de tempo usado nos testes e nas figuras de RPD (padrão: o maior). |
+| `--referencia-extra DIR [DIR ...]` | Pastas de resultados adicionais (ex.: execuções longas) usadas para recalcular a melhor FO conhecida. |
 | `--alpha A` | Nível de significância (padrão: 0,05). |
 | `--formatos png pdf svg` | Formatos das figuras (padrão: `png`). |
 | `--escala-x {log,linear}` | Eixo do tempo nas curvas de convergência (padrão: `log`). |
 | `--escala-y {symlog,log,linear}` | Eixo y das curvas (padrão: `symlog`). |
 | `--ymax Y` | Limite superior do eixo y nas curvas, em % (padrão: automático). |
+
+**Melhor FO conhecida:** por padrão é a menor FO avaliada na pasta analisada (execuções principais e de referência). Para fortalecer a referência, rode execuções longas em outra pasta e passe-a ao analisador:
+
+```bash
+python3 experimentos/executar_experimento.py --perfil completo \
+    --pasta resultados_referencia_longa --metodos TABU TABU_pr SA SA_pr \
+    --sementes 3 --limites 60 --tempo-ref 0 --jobs 3
+
+python3 experimentos/analisar_resultados.py --pasta resultados_completo \
+    --referencia-extra resultados_referencia_longa
+```
+
+O analisador usa o menor valor entre as pastas, confere se as instâncias são as mesmas (a FO da solução Bang-Bang precisa coincidir) e grava `tabelas/melhor_conhecida.csv` com a origem de cada valor, o instante em que foi achado e quanto a referência extra reduziu a melhor da pasta principal. A melhor conhecida não é limite inferior. Métodos baseados em ordem (Mann-Whitney, Kruskal-Wallis, Friedman, Nemenyi, Wilcoxon) não mudam com uma referência menor; mudam os valores de RPD e os testes sensíveis à escala (ANOVA de medidas repetidas e t pareado).
 
 **RPD:** `RPD = 100 · (f − f_bk) / f_bk`, com `f_bk` a melhor FO conhecida da instância (`melhor_por_instancia.csv`). Para a média, `f` é a FO média: `RPD_médio = 100 · (f_médio − f_bk) / f_bk`. Nas curvas, o eixo y recorta o início (Bang-Bang inviável, RPD enorme) para destacar a região final; use `--ymax` para controlar.
 

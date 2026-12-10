@@ -63,6 +63,42 @@ def carrega(pasta):
     return ex, cv, best, sorted(limites), metodos, instancias
 
 
+def melhor_conhecida(pasta, extras):
+    """Melhor FO conhecida por instancia: menor valor entre a pasta analisada e
+    as pastas de referencia extra (execucoes longas, por exemplo)."""
+    base = pd.read_csv(pasta / "csv" / "melhor_por_instancia.csv").set_index("instancia")
+    tab = base[["fo", "metodo", "fase", "semente", "limite_s", "tempo_encontrada_s"]].rename(
+        columns={"fo": "fo_melhor_conhecida"})
+    tab["origem"] = pasta.name
+    tab["fo_na_pasta_principal"] = base.fo
+    ini_m = pd.read_csv(pasta / "csv" / "execucoes.csv").groupby("instancia").fo_inicial.first()
+    for e in extras:
+        if not (e / "csv" / "melhor_por_instancia.csv").exists():
+            sys.exit(f"Referencia extra sem csv/melhor_por_instancia.csv: {e}")
+        outras = pd.read_csv(e / "csv" / "melhor_por_instancia.csv").set_index("instancia")
+        ini_e = pd.read_csv(e / "csv" / "execucoes.csv").groupby("instancia").fo_inicial.first()
+        comuns = [i for i in tab.index if i in outras.index]
+        if not comuns:
+            sys.exit(f"{e.name}: nenhuma instancia em comum com {pasta.name}.")
+        # a solucao Bang-Bang e deterministica: FO inicial diferente = instancia diferente
+        dif = [i for i in comuns if not np.isclose(ini_e[i], ini_m[i], rtol=1e-9)]
+        if dif:
+            sys.exit(f"{e.name}: a FO inicial difere da pasta principal em {dif}; "
+                     "as instancias nao sao as mesmas.")
+        faltam = [i for i in tab.index if i not in outras.index]
+        if faltam:
+            print(f"AVISO: {e.name} nao tem as instancias {faltam}; elas mantem a melhor da pasta principal.")
+        for i in comuns:
+            if outras.at[i, "fo"] < tab.at[i, "fo_melhor_conhecida"] - 1e-9:
+                tab.loc[i, ["fo_melhor_conhecida", "metodo", "fase", "semente", "limite_s",
+                            "tempo_encontrada_s"]] = outras.loc[i, ["fo", "metodo", "fase", "semente",
+                                                                     "limite_s", "tempo_encontrada_s"]].to_numpy()
+                tab.at[i, "origem"] = e.name
+    tab["melhora_pct_vs_principal"] = 100 * (tab.fo_na_pasta_principal - tab.fo_melhor_conhecida) \
+        / tab.fo_na_pasta_principal
+    return tab.reset_index()
+
+
 def rpd(fo, inst, best):
     ref = best.loc[inst] if np.isscalar(inst) else best.loc[inst].to_numpy()
     return 100.0 * (fo - ref) / ref
@@ -591,7 +627,7 @@ def comparacao_pr(out, vals, pares, M, metodos, lim, alpha):
 
 # --------------------------------------------------------------------------- relatorio
 def relatorio(out, pasta, vals, ex, lim, limites, alpha, t, normal, glob_i, pares, M, glob_e, rk, pa, cd, cliques,
-              W_mw, pr_t, pr_g):
+              W_mw, pr_t, pr_g, bk):
     N, k = M.shape
     L = [f"# Análise dos experimentos — `{pasta.name}`", "",
          f"- Limite analisado nos testes: **{lim:g} s** (limites disponíveis: {', '.join(f'{x:g}' for x in limites)} s)",
@@ -603,6 +639,12 @@ def relatorio(out, pasta, vals, ex, lim, limites, alpha, t, normal, glob_i, pare
     if len(inv):
         L += [f"> **Atenção:** {len(inv)} execuções retornaram solução inviável; elas entram nas estatísticas.", ""]
 
+    cols = ["instancia", "fo_melhor_conhecida", "origem", "metodo", "fase", "limite_s", "tempo_encontrada_s",
+            "melhora_pct_vs_principal"]
+    L += ["## Melhor FO conhecida", "",
+          "Menor FO avaliada na instância entre todas as execuções consideradas. Não é limite inferior: "
+          "`melhora_pct_vs_principal` mostra quanto as referências extras reduziram a melhor da pasta analisada.", "",
+          tabela_md(bk[cols]), ""]
     L += ["## Ranking médio entre instâncias (Friedman)", "", tabela_md(rk.round(4)), ""]
     L += ["## Testes globais entre instâncias", "", tabela_md(glob_e), ""]
     L += [f"Diferença crítica de Nemenyi: **{cd:.3f}** (grupos sem diferença significativa: "
@@ -654,6 +696,9 @@ def main():
     ap.add_argument("--pasta", required=True, help="pasta de resultados (a que contem csv/)")
     ap.add_argument("--saida", help="pasta de saida (padrao: <pasta>/analise)")
     ap.add_argument("--limite", type=float, help="limite (s) usado nos testes e figuras de RPD (padrao: o maior)")
+    ap.add_argument("--referencia-extra", nargs="+", default=[], metavar="DIR",
+                    help="pastas de resultados adicionais (ex.: execucoes longas) usadas so para\n"
+                         "recalcular a melhor FO conhecida")
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--formatos", nargs="+", default=["png"], choices=["png", "pdf", "svg"])
     ap.add_argument("--dpi", type=int, default=150)
@@ -664,12 +709,21 @@ def main():
 
     pasta = Path(a.pasta).resolve()
     ex, cv, best, limites, metodos, instancias = carrega(pasta)
+    extras = [Path(e).resolve() for e in a.referencia_extra]
+    bk = melhor_conhecida(pasta, extras)
+    faltam = [i for i in instancias if i not in set(bk.instancia)]
+    if faltam:
+        sys.exit(f"Sem melhor conhecida para {faltam}.")
+    best = bk.set_index("instancia")["fo_melhor_conhecida"]
     lim = a.limite if a.limite is not None else max(limites)
     if lim not in limites:
         sys.exit(f"--limite deve ser um de {limites}")
     out = Saida(Path(a.saida).resolve() if a.saida else pasta / "analise", a.formatos, a.dpi)
     print(f"{len(instancias)} instancias, {len(metodos)} metodos, limites {limites}, testes em {lim:g} s")
 
+    out.csv(bk, "melhor_conhecida")
+    if extras:
+        print("Melhor conhecida (origem): " + ", ".join(f"{r.instancia}={r.origem}" for r in bk.itertuples()))
     vals = valores_por_limite(ex, cv, best, limites)
     t, geral = tabelas_rpd(out, vals, best, metodos)
     print("RPD e figuras de convergencia...")
@@ -683,7 +737,7 @@ def main():
     M, glob_e, rk, pa, cd, cliques = testes_entre_instancias(out, vals, metodos, instancias, lim, a.alpha)
     pr_t, pr_g = comparacao_pr(out, vals, pares, M, metodos, lim, a.alpha)
     relatorio(out, pasta, vals, ex, lim, limites, a.alpha, t, normal, glob_i, pares, M, glob_e, rk, pa, cd,
-              cliques, W_mw, pr_t, pr_g)
+              cliques, W_mw, pr_t, pr_g, bk)
     print(f"Pronto: {out.fig.parent}")
 
 
