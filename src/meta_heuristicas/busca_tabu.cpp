@@ -217,3 +217,76 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
 
     return s.funcaoAvaliacao();
 }
+
+double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax,
+        int tamElite, double ID_min, double truncate, int iterAtivRC, int iteracoesRC)
+{
+    Cronometro cron;
+    Solucao sEstrela = s;
+    double foEstrela = sEstrela.getFAvaliacao();
+
+    std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
+    std::deque<uint64_t> hashsVisitados;
+    tamanhoLista = std::max(1, tamanhoLista);
+    iterAtivRC   = std::max(1, iterAtivRC); // Iterações para ativar o path relinking
+    iteracoesRC  = std::max(1, iteracoesRC); // Número máximo de chamadas ao path relinking
+
+    ElitePathRelink elites(tamElite, ID_min);
+
+    int iter = 0, iterSemMelhora = 0;
+    int duracaoTabu, melhorI, melhorMultiplicador;
+    while (cron.segundosDecorridos() < tempoMax){
+        vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVisitados);
+        if(melhorMultiplicador == 0){
+            listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
+            hashsVisitados.clear();
+            continue;
+        }
+
+        duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
+        atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
+        s.movimento(melhorI, melhorMultiplicador);
+
+        elites.inserirElite(s);
+
+        if(iter >= iterAtivRC && iterSemMelhora % iterAtivRC < iteracoesRC){
+            Solucao s1 = s; // copia para não alterar a busca tabu
+            Solucao s2 = s;
+            int tentativas = 0;
+            do{
+              s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
+              tentativas++;
+            }while(s2 == s && tentativas < elites.getNumElementos());
+
+            double foPathRelinking;
+            if(s1.getFAvaliacao() - 1e-9 > s2.getFAvaliacao()){
+                foPathRelinking = truncate_path_relink(s2, s1, truncate, cron, tempoMax);
+                elites.inserirElite(s2);
+                if(foEstrela - 1e-9 > foPathRelinking){
+                    foEstrela = foPathRelinking;
+                    sEstrela = s2; 
+                }
+            }
+            else{
+                foPathRelinking = truncate_path_relink(s1, s2, truncate, cron, tempoMax);
+                elites.inserirElite(s1);
+                if(foEstrela - 1e-9 > foPathRelinking){
+                    foEstrela = foPathRelinking;
+                    sEstrela = s1; 
+                }
+            }
+        }
+
+        if(s.getFAvaliacao() < foEstrela - 1e-9){   // usa fa(s), não o fo do vizinho
+            foEstrela = s.getFAvaliacao();
+            sEstrela = s;
+            iterSemMelhora = 0;
+        } 
+        else {
+            iterSemMelhora++;
+        }
+        iter++;
+    }
+    s = sEstrela;
+    return s.funcaoAvaliacao();
+}

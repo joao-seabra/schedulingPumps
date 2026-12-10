@@ -42,6 +42,8 @@ int main(int argc, char* argv[]) {
   // --- Busca Tabu ---
   int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
   double chancePR = 0.7;
+  int iterAtivRC = 50;
+  int iteracoesRC = 20;
 
   // --- BRKGA ---
   // Sem PR (--pr 0) o BRKGA e simplesmente nPR = 0 (forcado abaixo, o irace
@@ -82,6 +84,8 @@ int main(int argc, char* argv[]) {
   app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
             "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
   app.add_option("--chancePR", chancePR, "Busca Tabu com PR: chance de fazer um PR por passo");
+  app.add_option("--iterAtivRC", iterAtivRC, "Busca Tabu com PR: número de passos antes de chamar PR");
+  app.add_option("--iteracoesRC", iteracoesRC, "Busca Tabu com PR: número máximo de PR chamados");
 
   app.add_option("--tamanhoPop", tamanhoPop, "BRKGA: tamanho da populacao");
   app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: fracao da populacao mantida como elite");
@@ -139,7 +143,8 @@ int main(int argc, char* argv[]) {
       break;
     case 3: // Busca Tabu
       if (usaPR)
-        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate, chancePR);
+        // foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate, chancePR);
+        foFinal = busca_tabu_path_relink(inst, s, tamTabu, tempoMax, tamanhoElite, idMin, truncate, iterAtivRC, iteracoesRC);
       else
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
