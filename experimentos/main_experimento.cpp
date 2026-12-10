@@ -89,8 +89,10 @@ int main(int argc, char *argv[]){
     if(metodo == "TABU")
       busca_tabu(inst, s, lista, tempoMax);
     else
-      busca_tabu_path_relink(inst, s, lista, tempoMax, inteiro("tamanhoelite"),
-                             num("idmin"), num("truncate"), num("chancepr"));
+      /*busca_tabu_path_relink(inst, s, lista, tempoMax, inteiro("tamanhoelite"),
+                             num("idmin"), num("truncate"), num("chancepr")); */
+        busca_tabu_path_relink(inst, s, lista, tempoMax, inteiro("tamanhoelite"), num("idmin"),
+          num("truncate"), inteiro("iterAtivRC"), inteiro("iteracoesRC"));
   }
   else if(metodo == "BRKGA" || metodo == "BRKGA_pr")
     brkga(inst, s, inteiro("pop"), num("elite"), num("mutante"), num("herdar"),
