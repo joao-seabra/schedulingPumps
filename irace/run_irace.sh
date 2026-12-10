@@ -22,7 +22,7 @@ case "$METODO" in
   ils)      FIXED="--metodo 2 --pr 0"; BUDGET=800  ;;
   ils_pr)   FIXED="--metodo 2 --pr 1"; BUDGET=1500 ;;
   tabu)     FIXED="--metodo 3 --pr 0"; BUDGET=600  ;;
-  tabu_pr)  FIXED="--metodo 3 --pr 1"; BUDGET=1700 ;;
+  tabu_pr)  FIXED="--metodo 3 --pr 1"; BUDGET=2000 ;;
   # BRKGA sem PR = nPR 0 (main_irace.cpp forca nPR=0 quando --pr 0).
   # 4 parametros -> 4 iteracoes do irace, ~50 configuracoes iniciais.
   brkga)    FIXED="--metodo 4 --pr 0"; BUDGET=1200 ;;
