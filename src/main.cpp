@@ -241,12 +241,18 @@ int main(int argc, char const *argv[]){
           break;
 
           case 2: // com path relinking
-          cron = new Cronometro();
-
+          
+          int iterAtivRC = 100;
+          int iteracoesRC = 4;
           int tamanhoElite = 5;
-          double truncate = 1.0, idMin = 0.3, chancePR = 0.7;
+          double truncate = 0.55, idMin = 0.14, chancePR = 0.7;
+          
+          cron = new Cronometro();
+          /*
           busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite,
-                                 idMin, truncate, chancePR);
+                                 idMin, truncate, chancePR);*/
+          busca_tabu_path_relink(inst, s, tamanho_lista_tabu, tempoMAX, tamanhoElite, idMin, 
+            truncate, iterAtivRC, iteracoesRC);
 
           std::cout << "\nSolucao da Busca Tabu com Path Relinking:\n";
           break;
