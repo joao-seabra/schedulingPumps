@@ -16,17 +16,6 @@ typedef struct tipoTabu{
     int duracaoTabu;
     int multiplicador;
 }tipoTabu;
-/*
-uint64_t hashTabu(const Solucao &s){
-    uint64_t hash = 14695981039346656037ULL; //offset do hash
-    uint64_t prime = 1099511628211ULL; //numero primo
-    
-    for(const auto &valor : s.getVetorSolucao()){
-        hash ^= static_cast<uint64_t>(valor);
-        hash *= prime;
-    }
-    return hash;
-} */
 
 
 bool estaNaListaTabu(int iter, int posicao, int multiplicador,
@@ -43,10 +32,6 @@ bool criterioAspiracao(double foLinha, double foEstrela){
     // subtrair 1e-9 evita aceitar soluções somente por causa de erros de arredondamento 
     return foLinha < foEstrela - 1e-9; // aceita uma solução melhor
 }
-/*
-bool estaNaListaHash(const Solucao &s, const std::deque<uint64_t> &listaHash){
-    return std::find(listaHash.begin(), listaHash.end(), hashTabu(s)) != listaHash.end();
-} */
 
 void atualizaListaTabu(std::vector<tipoTabu> &listaTabu, int duracaoTabu, 
                         Solucao &s, int posicao, int multiplicador)
@@ -84,7 +69,6 @@ double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorM
                 continue; // movimento sem alteração
             }
 
-            // sLinha.movimento(i, multiplicador);
             double delta = sLinha.calculaDeltaMovimento(i, multiplicador);
             foLinha = sLinha.getFAvaliacao() + delta;
 
@@ -96,7 +80,6 @@ double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorM
                     melhorFo = foLinha;
                 }
             }
-            // sLinha.movimento(i, -multiplicador); // desfaz o movimento
             foLinha = sLinha.getFAvaliacao();
         }
     }
@@ -172,7 +155,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         if(sorteio < chanceDePR){
             Solucao s1 = s; // copia para não alterar a busca tabu
             Solucao s2 = s;
-            int tentativas = 0;
+            size_t tentativas = 0;
             do{
               s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
               tentativas++;
@@ -241,7 +224,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         if(iter >= iterAtivRC && iterSemMelhora % iterAtivRC < iteracoesRC){
             Solucao s1 = s; // copia para não alterar a busca tabu
             Solucao s2 = s;
-            int tentativas = 0;
+            size_t tentativas = 0;
             do{
               s2 = elites.listaElite.at(inteiroAleatorio(0, elites.getNumElementos() - 1));
               tentativas++;

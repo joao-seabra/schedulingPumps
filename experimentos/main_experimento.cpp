@@ -102,7 +102,7 @@ int main(int argc, char *argv[]){
   }
   else if(metodo == "BRKGA_pr"){
     brkga(inst, s, inteiro("pop"), num("elite"), num("mutante"), num("herdar"),
-          num("truncate"), num("geracaoAtivPR"), tempoMax);
+          num("truncate"), inteiro("geracaoAtivPR"), tempoMax);
   }
   else { std::cerr << "Metodo desconhecido: " << metodo << "\n"; return 2; }
 
