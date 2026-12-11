@@ -272,13 +272,13 @@ int main(int argc, char const *argv[]){
       case 8: { // BRKGA
         std::cout << "\nBRKGA:\n";
         cron = new Cronometro();
-        int tamanhoPop = 100;
-        double porcentagemElite = 0.2;
-        double porcentagemMutante = 0.1;
-        double chanceHerdar = 0.7;
+        int tamanhoPop = 2310;
+        double porcentagemElite = 0.24;
+        double porcentagemMutante = 0.17;
+        double chanceHerdar = 0.748;
         double nPR = 0.5;
         
-        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, nPR, tempoMAX);
+        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 0.74, 2440, tempoMAX);
 
         std::cout << "\nSolucao do BRKGA:\n";
 

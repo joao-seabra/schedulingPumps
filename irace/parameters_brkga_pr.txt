@@ -1,12 +1,21 @@
 # ==============================================================================
 # BRKGA COM Path Relinking - Bang-Bang, 5 s
+# main_irace.cpp chama brkga(..., truncate, geracaoAtivPR, ...): o PR e aplicado
+# a TODAS as elites (contra um guia sorteado entre os nao elite) a cada
+# (geracaoAtivPR + 1) geracoes.
 # ==============================================================================
-# nPR = fracao da elite que sofre PR por geracao; o numero de PRs e
-# ceil(nElite * nPR), entao qualquer nPR > 0 faz pelo menos 1 PR por geracao.
-# Cada PR (truncate = 1.0) custa de ~4 ms a ~100 ms, por isso nPR e populacao
-# tem limites bem menores que no BRKGA sem PR.
-tamanhoPop         "--tamanhoPop "         i,log (50, 1500)
+# Faixas do BRKGA identicas as de parameters_brkga.txt: assim a versao com PR
+# CONTEM a sem PR (geracaoAtivPR alto = PR praticamente desligado) e o irace nao
+# e impedido de reproduzir a melhor configuracao sem PR.
+#
+# Custo (medido, 5 s): um PR custa ~0,4 a 2,6 ms na T1R2B e ~30 a 130 ms nas
+# instancias grandes (C03, Richmond); um evento = nElite PRs. Geracoes/s sem PR:
+# de ~19000 (T1R2B, pop 50) a ~130 (Richmond, pop 1500). Por isso geracaoAtivPR
+# vai de 10 a 100000 em escala log (acima de ~1e5 o PR nunca dispara no limite
+# de 5 s) e truncate controla o tamanho de cada caminho.
+tamanhoPop         "--tamanhoPop "         i,log (50, 3000)
 porcentagemElite   "--porcentagemElite "   r     (0.10, 0.30)
 porcentagemMutante "--porcentagemMutante " r     (0.10, 0.30)
 chanceHerdar       "--chanceHerdar "       r     (0.51, 0.80)
-nPR                "--nPR "                r,log (0.01, 0.10)
+truncate           "--truncate "           r     (0.10, 1.00)
+geracaoAtivPR      "--geracaoAtivPR "      i,log (10, 100000)

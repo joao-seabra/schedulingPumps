@@ -16,7 +16,7 @@ typedef struct tipoTabu{
     int duracaoTabu;
     int multiplicador;
 }tipoTabu;
-
+/*
 uint64_t hashTabu(const Solucao &s){
     uint64_t hash = 14695981039346656037ULL; //offset do hash
     uint64_t prime = 1099511628211ULL; //numero primo
@@ -26,7 +26,7 @@ uint64_t hashTabu(const Solucao &s){
         hash *= prime;
     }
     return hash;
-}
+} */
 
 
 bool estaNaListaTabu(int iter, int posicao, int multiplicador,
@@ -43,27 +43,21 @@ bool criterioAspiracao(double foLinha, double foEstrela){
     // subtrair 1e-9 evita aceitar soluções somente por causa de erros de arredondamento 
     return foLinha < foEstrela - 1e-9; // aceita uma solução melhor
 }
-
+/*
 bool estaNaListaHash(const Solucao &s, const std::deque<uint64_t> &listaHash){
     return std::find(listaHash.begin(), listaHash.end(), hashTabu(s)) != listaHash.end();
-}
+} */
 
-void atualizaListaTabu(std::vector<tipoTabu> &listaTabu, std::deque<uint64_t> &hash, size_t hashMax, int duracaoTabu, 
+void atualizaListaTabu(std::vector<tipoTabu> &listaTabu, int duracaoTabu, 
                         Solucao &s, int posicao, int multiplicador)
 {
-    if(hash.size() >= hashMax){
-        hash.pop_front();
-    }
-
-    hash.push_back(hashTabu(s));
     // proíbe o retorno para uma solução já vista
     listaTabu.at(posicao) = tipoTabu{duracaoTabu, -multiplicador};
 
 }
 
 double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorMultiplicador, 
-                        double foEstrela, int iter, std::vector<tipoTabu> &listaTabu, 
-                        std::deque<uint64_t> &listaHash)
+                        double foEstrela, int iter, std::vector<tipoTabu> &listaTabu)
 {
     int n = s.getVetorSolucao().size();
     melhorI = 0;
@@ -93,8 +87,8 @@ double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorM
             sLinha.movimento(i, multiplicador);
             foLinha = sLinha.getFAvaliacao();
 
-            bool proibido = estaNaListaTabu(iter, i, multiplicador, listaTabu) || estaNaListaHash(sLinha, listaHash);
-            if(!proibido || criterioAspiracao(foLinha, foEstrela)){
+            bool proibido = estaNaListaTabu(iter, i, multiplicador, listaTabu) ;
+            if(!proibido ||  criterioAspiracao(foLinha, foEstrela)){
                 if(foLinha < melhorFo){
                     melhorI = i;
                     melhorMultiplicador = multiplicador;
@@ -116,7 +110,6 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
     double foEstrela = sEstrela.getFAvaliacao();
 
     std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
-    std::deque<uint64_t> hashsVisitados;
     tamanhoLista = std::max(1, tamanhoLista);
 
 
@@ -124,15 +117,14 @@ double busca_tabu(Instancia &inst, Solucao &s, int tamanhoLista, double tempoMax
     int duracaoTabu;
     int melhorI, melhorMultiplicador;
     while (cron.segundosDecorridos() < tempoMax){
-        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVisitados);
+        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu);
         
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
-            hashsVisitados.clear();
             continue; // Reset da lista tabu quando não encontra vizinho válido
         }
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
-        atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
+        atualizaListaTabu(listaTabu, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
         s.movimento(melhorI, melhorMultiplicador);
 
         if(fo < foEstrela - 1e-9){
@@ -156,7 +148,6 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
     double foEstrela = sEstrela.getFAvaliacao();
 
     std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
-    std::deque<uint64_t> hashsVisitados;
     tamanhoLista = std::max(1, tamanhoLista);
 
     ElitePathRelink elites(tamElite, ID_min);
@@ -165,15 +156,14 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
     int duracaoTabu;
     int melhorI, melhorMultiplicador;
     while (cron.segundosDecorridos() < tempoMax){
-        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVisitados);
+        fo = vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu);
         
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
-            hashsVisitados.clear();
             continue; // Reset da lista tabu quando não encontra vizinho válido
         }
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
-        atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
+        atualizaListaTabu(listaTabu, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
         s.movimento(melhorI, melhorMultiplicador);
 
         elites.inserirElite(s);
@@ -226,7 +216,6 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
     double foEstrela = sEstrela.getFAvaliacao();
 
     std::vector<tipoTabu> listaTabu(s.getVetorSolucao().size());
-    std::deque<uint64_t> hashsVisitados;
     tamanhoLista = std::max(1, tamanhoLista);
     iterAtivRC   = std::max(1, iterAtivRC); // Iterações para ativar o path relinking
     iteracoesRC  = std::max(1, iteracoesRC); // Número máximo de chamadas ao path relinking
@@ -236,15 +225,14 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
     int iter = 0, iterSemMelhora = 0;
     int duracaoTabu, melhorI, melhorMultiplicador;
     while (cron.segundosDecorridos() < tempoMax){
-        vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu, hashsVisitados);
+        vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu);
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
-            hashsVisitados.clear();
             continue;
         }
 
         duracaoTabu = inteiroAleatorio((int)(0.8 * tamanhoLista), (int)(1.2 * tamanhoLista));
-        atualizaListaTabu(listaTabu, hashsVisitados, tamanhoLista, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
+        atualizaListaTabu(listaTabu, iter + duracaoTabu, s, melhorI, melhorMultiplicador);
         s.movimento(melhorI, melhorMultiplicador);
 
         elites.inserirElite(s);

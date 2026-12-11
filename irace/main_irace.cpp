@@ -46,13 +46,14 @@ int main(int argc, char* argv[]) {
   int iteracoesRC = 20;
 
   // --- BRKGA ---
-  // Sem PR (--pr 0) o BRKGA e simplesmente nPR = 0 (forcado abaixo, o irace
-  // nao sintoniza nPR nesse caso). Com PR (--pr 1) o nPR vem do irace.
+  // Sem PR (--pr 0): brkga(..., nPR = 0.0, ...). O irace nao sintoniza PR nesse caso.
+  // Com PR (--pr 1): brkga(..., truncate, geracaoAtivPR, ...). O PR e aplicado a
+  // TODAS as elites a cada (geracaoAtivPR + 1) geracoes, com o truncate do irace.
   int    tamanhoPop = 100;
   double porcentagemElite = 0.2;
   double porcentagemMutante = 0.1;
   double chanceHerdar = 0.7;
-  double nPR = 0.05;
+  int    geracaoAtivPR = 1000;
 
   // --- Path Relinking ---
   int    tamanhoElite = 6;
@@ -70,7 +71,7 @@ int main(int argc, char* argv[]) {
   app.add_option("--seed", seed, "Semente aleatoria enviada pelo irace");
   app.add_option("--tempo_max", tempoMax, "Tempo maximo total em segundos");
   app.add_option("--metodo", metodo, "1=SA, 2=ILS, 3=Busca Tabu, 4=BRKGA");
-  app.add_option("--pr", usaPR, "0=sem Path Relinking, 1=com Path Relinking (BRKGA: 0 forca nPR=0)");
+  app.add_option("--pr", usaPR, "0=sem Path Relinking, 1=com Path Relinking");
 
   app.add_option("--samax", saMax, "SAmax");
   app.add_option("--alpha", alphaSA, "Taxa de resfriamento do SA");
@@ -91,7 +92,8 @@ int main(int argc, char* argv[]) {
   app.add_option("--porcentagemElite", porcentagemElite, "BRKGA: fracao da populacao mantida como elite");
   app.add_option("--porcentagemMutante", porcentagemMutante, "BRKGA: fracao da populacao de mutantes");
   app.add_option("--chanceHerdar", chanceHerdar, "BRKGA: probabilidade de herdar a chave do pai elite");
-  app.add_option("--nPR", nPR, "BRKGA: fracao da elite que sofre PR por geracao (so com --pr 1)");
+  app.add_option("--geracaoAtivPR", geracaoAtivPR,
+            "BRKGA com PR: o PR roda a cada (geracaoAtivPR + 1) geracoes (so com --pr 1)");
 
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
@@ -148,10 +150,13 @@ int main(int argc, char* argv[]) {
       else
         foFinal = busca_tabu(inst, s, tamTabu, tempoMax);
       break;
-    case 4: // BRKGA (sem PR = nPR 0)
-      if (!usaPR) nPR = 0.0;
-      foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante,
-                      chanceHerdar, nPR, tempoMax);
+    case 4: // BRKGA
+      if (usaPR)
+        foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante,
+                        chanceHerdar, truncate, geracaoAtivPR, tempoMax);
+      else // sem PR = versao com nPR = 0
+        foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante,
+                        chanceHerdar, 0.0, tempoMax);
       break;
     default:
       break;
