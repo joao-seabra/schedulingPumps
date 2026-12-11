@@ -10,3 +10,6 @@ exe
 /resultados_completo
 /resultados_teste
 /resultados_referencia_longa
+/resultados_brkga_pr_novo
+/resultados_completo_brkga_pr
+/resultados_completo_tabu_sem_hash

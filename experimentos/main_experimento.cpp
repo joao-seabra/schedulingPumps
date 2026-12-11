@@ -72,7 +72,9 @@ int main(int argc, char *argv[]){
     const double tempFinal = num("tempfinal");
     double t0 = temperaturaInicial(inst, s, num("beta"), num("gamma"), saMax);
     t0 = std::max(t0, tempFinal * 1.0001);
-    const double resta = std::max(0.0, tempoMax - cron.segundosDecorridos());
+    // const double resta = std::max(0.0, tempoMax - cron.segundosDecorridos());
+    const double resta = tempoMax;
+    cron.restart();
     if(metodo == "SA")
       simulatedAnnealing(inst, s, num("alpha"), saMax, resta, t0, tempFinal);
     else
@@ -94,9 +96,14 @@ int main(int argc, char *argv[]){
         busca_tabu_path_relink(inst, s, lista, tempoMax, inteiro("tamanhoelite"), num("idmin"),
           num("truncate"), inteiro("iterAtivRC"), inteiro("iteracoesRC"));
   }
-  else if(metodo == "BRKGA" || metodo == "BRKGA_pr")
+  else if(metodo == "BRKGA"){
     brkga(inst, s, inteiro("pop"), num("elite"), num("mutante"), num("herdar"),
           metodo == "BRKGA" ? 0.0 : num("npr"), tempoMax);
+  }
+  else if(metodo == "BRKGA_pr"){
+    brkga(inst, s, inteiro("pop"), num("elite"), num("mutante"), num("herdar"),
+          num("truncate"), num("geracaoAtivPR"), tempoMax);
+  }
   else { std::cerr << "Metodo desconhecido: " << metodo << "\n"; return 2; }
 
   const double duracao = cron.segundosDecorridos();

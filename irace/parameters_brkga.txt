@@ -1,7 +1,7 @@
 # ==============================================================================
-# BRKGA SEM Path Relinking (nPR = 0, fixado em main_irace.cpp) - Bang-Bang, 5 s
+# BRKGA SEM Path Relinking (main_irace.cpp chama brkga(..., nPR = 0.0, ...)) - Bang-Bang, 5 s
 # ==============================================================================
-# Populacao: sem PR cada geracao e barata (~60 mil geracoes com pop=50 em 5 s),
+# Populacao: sem PR cada geracao e barata (~19 mil geracoes/s com pop=50 na T1R2B),
 # e nos testes o custo melhorou ate pop ~ 3000. Escala log para explorar bem
 # a faixa baixa e a alta.
 tamanhoPop         "--tamanhoPop "         i,log (50, 3000)
