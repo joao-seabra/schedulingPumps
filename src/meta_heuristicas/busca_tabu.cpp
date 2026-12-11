@@ -237,6 +237,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
                 if(foEstrela - 1e-9 > foPathRelinking){
                     foEstrela = foPathRelinking;
                     sEstrela = s2; 
+                    iterSemMelhora = 0;
                 }
             }
             else{
@@ -245,6 +246,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
                 if(foEstrela - 1e-9 > foPathRelinking){
                     foEstrela = foPathRelinking;
                     sEstrela = s1; 
+                    iterSemMelhora = 0;
                 }
             }
         }

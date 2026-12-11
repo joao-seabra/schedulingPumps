@@ -72,9 +72,7 @@ int main(int argc, char *argv[]){
     const double tempFinal = num("tempfinal");
     double t0 = temperaturaInicial(inst, s, num("beta"), num("gamma"), saMax);
     t0 = std::max(t0, tempFinal * 1.0001);
-    // const double resta = std::max(0.0, tempoMax - cron.segundosDecorridos());
-    const double resta = tempoMax;
-    cron.restart();
+    const double resta = std::max(0.0, tempoMax - cron.segundosDecorridos());
     if(metodo == "SA")
       simulatedAnnealing(inst, s, num("alpha"), saMax, resta, t0, tempFinal);
     else
