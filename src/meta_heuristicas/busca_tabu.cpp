@@ -84,8 +84,9 @@ double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorM
                 continue; // movimento sem alteração
             }
 
-            sLinha.movimento(i, multiplicador);
-            foLinha = sLinha.getFAvaliacao();
+            // sLinha.movimento(i, multiplicador);
+            double delta = sLinha.calculaDeltaMovimento(i, multiplicador);
+            foLinha = sLinha.getFAvaliacao() + delta;
 
             bool proibido = estaNaListaTabu(iter, i, multiplicador, listaTabu) ;
             if(!proibido ||  criterioAspiracao(foLinha, foEstrela)){
@@ -95,7 +96,7 @@ double vizinhoMelhorTabu(Instancia &inst, Solucao &s, int &melhorI, int &melhorM
                     melhorFo = foLinha;
                 }
             }
-            sLinha.movimento(i, -multiplicador); // desfaz o movimento
+            // sLinha.movimento(i, -multiplicador); // desfaz o movimento
             foLinha = sLinha.getFAvaliacao();
         }
     }
