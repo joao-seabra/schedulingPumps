@@ -209,6 +209,8 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
     int iter = 0, iterSemMelhora = 0;
     int duracaoTabu, melhorI, melhorMultiplicador;
     while (cron.segundosDecorridos() < tempoMax){
+        iter++;
+
         vizinhoMelhorTabu(inst, s, melhorI, melhorMultiplicador, foEstrela, iter, listaTabu);
         if(melhorMultiplicador == 0){
             listaTabu.assign(listaTabu.size(), tipoTabu{0, 0});
@@ -222,7 +224,7 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         elites.inserirElite(s);
 
         if(iter >= iterAtivRC && iterSemMelhora % iterAtivRC < iteracoesRC){
-            Solucao s1 = s; // copia para não alterar a busca tabu
+            Solucao s1 = s; // copia para não alterar a busca tabu (Diferente do pseudocódigo base)
             Solucao s2 = s;
             size_t tentativas = 0;
             do{
@@ -259,7 +261,6 @@ double busca_tabu_path_relink(Instancia &inst, Solucao &s, int tamanhoLista, dou
         else {
             iterSemMelhora++;
         }
-        iter++;
     }
     s = sEstrela;
     return s.funcaoAvaliacao();

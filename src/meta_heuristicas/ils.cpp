@@ -81,7 +81,8 @@ double ils_path_relinking(Instancia &inst, Solucao &s, int vezesMax, int nivelMa
   Solucao sLinha = s;
 
   ElitePathRelink elites(tamanhoElite, idMin);
-  
+  elites.inserirElite(s);
+
   while(cron.segundosDecorridos() < tempoMax){
     sLinha = perturbacao(inst, s, nivel);
     firstImprovement(inst, sLinha);
