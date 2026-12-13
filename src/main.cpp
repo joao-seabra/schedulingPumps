@@ -25,11 +25,11 @@ void imprimeSolucao(const Instancia &inst, Solucao &s);
 int main(int argc, char const *argv[]){
   semente(1000);
 
-  const double tempoMAX = 5; //tempo máximo para cada metaheurística em segundos
+  const double tempoMAX = 5; // tempo máximo para cada metaheurística em segundos
 
   const double penalidade1 = -1;
   const double penalidade2 = -1;
-  const double penalidade3 = -1;
+  const double penalidade3 = -1; // Colocar em 0 caso não importe o nível final do reservatório
   const double alpha = 0.6;
 
   const int quant_min = 10;

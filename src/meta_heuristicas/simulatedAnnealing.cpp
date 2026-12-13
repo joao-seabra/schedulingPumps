@@ -13,9 +13,21 @@ double vizinhoSimulatedAnnealing(Instancia &inst, Solucao &s, int &i, int &multi
 
 
 double vizinhoSimulatedAnnealing(Instancia &inst, Solucao &s, int &i, int &multiplicador){
-  i = inteiroAleatorio(0, s.getVetorSolucao().size() - 1);
-  int sinalMultiplicador = inteiroAleatorio(0, 1);
-  multiplicador = !sinalMultiplicador ? -1 : 1;
+  i = inteiroAleatorio(1, s.getVetorSolucao().size());
+  i = i - 1; //evitar overflow do .size() tava dando segmentation fault
+  int sinalMultiplicador;
+  if(s.getVetorSolucao().at(i) == 0){ //evita movimentos que não alteram a solução
+    sinalMultiplicador = 1;
+  }
+  else if(s.getVetorSolucao().at(i) == 60){
+    sinalMultiplicador = -1;
+  }
+  else{
+    sinalMultiplicador = inteiroAleatorio(0, 1);
+    sinalMultiplicador = (!sinalMultiplicador) ? -1 : 1;
+  }
+
+  multiplicador = sinalMultiplicador;
 
   double foVizinho = s.calculaDeltaMovimento(i, multiplicador) + s.getFAvaliacao();
 

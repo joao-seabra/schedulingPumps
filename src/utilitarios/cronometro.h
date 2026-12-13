@@ -13,6 +13,10 @@ public:
     {
         return std::chrono::duration<double>(std::chrono::steady_clock::now() - inicio).count();
     }
+    void restart()
+    {
+        inicio = std::chrono::steady_clock::now();
+    }
 private:
     std::chrono::steady_clock::time_point inicio;
 };
