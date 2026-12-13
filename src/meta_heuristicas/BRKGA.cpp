@@ -202,4 +202,3 @@ Individuo Combinar(Individuo &elite, Individuo &comum, double chanceDeHerdarElit
   
   return (Individuo){decoder(elite.first, filho), filho};
 }
-
