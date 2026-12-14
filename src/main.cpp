@@ -123,8 +123,15 @@ int main(int argc, char const *argv[]){
           // multistart(inst, s, tempoMAX);
           // multistartS(inst, s, tempoMAX);
           // iterated_greedy(inst, s, 0.99, 4, 20, 0.0001, tempoMAX);
-          // iterated_greedy(inst, s, 4, 0.005, tempoMAX);
-          iterated_greedy_pr(inst, s, 4, 0.05, 10, 0.18, 0.72, 5, 50, tempoMAX);
+          // iterated_greedy(inst, s, 2, 2e-4, tempoMAX);
+          int d = 2;
+          double temperatura = 0.0024;
+          int tamanhoElite = 18;
+          double id_min = 0.06;
+          double truncate = 0.53;
+          int iterAtivaPR = 200;
+          int iteracoesPR = 36;
+          iterated_greedy_pr(inst, s, d, temperatura, tamanhoElite, id_min, truncate, iterAtivaPR, iteracoesPR, tempoMAX);
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
                       << "Tempo de execução = " << cron->segundosDecorridos()

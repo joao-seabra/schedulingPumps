@@ -1,0 +1,11 @@
+# Iterated Greedy com Path Relinking - Bang-Bang, 5 s
+d                  "--d "                  i      (1, 20)
+temperatura        "--temperatura "        r,log  (0.0001, 0.1)
+
+tamanhoelite       "--tamanhoelite "       i      (2, 20)
+idmin              "--idmin "              r      (0.01, 0.50)
+truncate           "--truncate "           r      (0.10, 1.00)
+
+# iterAtivaPR e iteracoesPR
+iterAtivRC         "--iterAtivRC "         o      (200, 250, 300, 350, 400)
+iteracoesRC        "--iteracoesRC "        i      (17, 40)

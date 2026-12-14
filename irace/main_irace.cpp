@@ -14,6 +14,7 @@
 #include "../src/meta_heuristicas/ils.h"
 #include "../src/meta_heuristicas/busca_tabu.h"
 #include "../src/meta_heuristicas/BRKGA.hpp"
+#include "../src/meta_heuristicas/iterated_greedy.hpp"
 
 // Calibracao via irace. Solucao inicial: SEMPRE Bang-Bang.
 // Saida (stdout): somente o custo final, em notacao fixa (sem 'e+06').
@@ -55,6 +56,10 @@ int main(int argc, char* argv[]) {
   double chanceHerdar = 0.7;
   int    geracaoAtivPR = 1000;
 
+  // --- Iterated Greedy (com PR tambem usa iterAtivRC e iteracoesRC) ---
+  int    dIG = 4;
+  double temperaturaIG = 0.005;
+
   // --- Path Relinking ---
   int    tamanhoElite = 6;
   double idMin = 0.3;
@@ -95,6 +100,9 @@ int main(int argc, char* argv[]) {
   app.add_option("--geracaoAtivPR", geracaoAtivPR,
             "BRKGA com PR: o PR roda a cada (geracaoAtivPR + 1) geracoes (so com --pr 1)");
 
+
+  app.add_option("--d", dIG, "IG: posicoes destruidas");
+  app.add_option("--temperatura", temperaturaIG, "IG: temperatura constante");
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
   app.add_option("--idmin", idMin, "Path Relinking: indice de diferenca minimo");
@@ -157,6 +165,13 @@ int main(int argc, char* argv[]) {
       else // sem PR = versao com nPR = 0
         foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante,
                         chanceHerdar, 0.0, tempoMax);
+      break;
+    case 5: // Iterated Greedy
+      if (usaPR)
+        foFinal = iterated_greedy_pr(inst, s, dIG, temperaturaIG, tamanhoElite, idMin,
+                    truncate, iterAtivRC, iteracoesRC, tempoMax);
+      else
+        foFinal = iterated_greedy(inst, s, dIG, temperaturaIG, tempoMax);
       break;
     default:
       break;

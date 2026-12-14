@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uso:  ./irace/run_irace.sh <sa|sa_pr|ils|ils_pr|tabu|tabu_pr|brkga|brkga_pr> [maxExperiments]
+# Uso:  ./irace/run_irace.sh <sa|sa_pr|ils|ils_pr|tabu|tabu_pr|brkga|brkga_pr|ig|ig_pr> [maxExperiments]
 # Rode a partir da raiz do projeto (ou via: make irace METODO=sa).
 #
 # Variaveis opcionais:
@@ -10,7 +10,7 @@
 set -e
 METODO=$1
 if [ -z "$METODO" ]; then
-  echo "Uso: $0 <sa|sa_pr|ils|ils_pr|tabu|tabu_pr|brkga|brkga_pr> [maxExperiments]"; exit 1
+  echo "Uso: $0 <sa|sa_pr|ils|ils_pr|tabu|tabu_pr|brkga|brkga_pr|ig|ig_pr> [maxExperiments]"; exit 1
 fi
 
 cd "$(dirname "$0")/.."
@@ -28,6 +28,8 @@ case "$METODO" in
   brkga)    FIXED="--metodo 4 --pr 0"; BUDGET=1200 ;;
   # 5 parametros (inclui nPR); estocasticidade alta -> um pouco mais de budget.
   brkga_pr) FIXED="--metodo 4 --pr 1"; BUDGET=1500 ;;
+  ig)       FIXED="--metodo 5 --pr 0"; BUDGET=800  ;;
+  ig_pr)    FIXED="--metodo 5 --pr 1"; BUDGET=2500 ;;
   *) echo "Metodo invalido: $METODO"; exit 1 ;;
 esac
 [ -n "$2" ] && BUDGET=$2
