@@ -17,6 +17,7 @@
 #include "meta_heuristicas/ils.h"
 #include "meta_heuristicas/busca_tabu.h"
 #include "meta_heuristicas/BRKGA.hpp"
+#include "meta_heuristicas/iterated_greedy.hpp"
 
 
 void imprimeSolucao(const Instancia &inst, Solucao &s);
@@ -116,11 +117,14 @@ int main(int argc, char const *argv[]){
       }
 
       case 4: { // multi-start
-          std::cout << "\nMulti-Start:\n";
+          // std::cout << "\nMulti-Start:\n";
           cron = new Cronometro();
           
-          multistart(inst, s, tempoMAX);
+          // multistart(inst, s, tempoMAX);
           // multistartS(inst, s, tempoMAX);
+          // iterated_greedy(inst, s, 0.99, 4, 20, 0.0001, tempoMAX);
+          // iterated_greedy(inst, s, 4, 0.005, tempoMAX);
+          iterated_greedy_pr(inst, s, 4, 0.05, 10, 0.18, 0.72, 5, 50, tempoMAX);
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
                       << "Tempo de execução = " << cron->segundosDecorridos()
