@@ -66,8 +66,8 @@ int main(int argc, char* argv[]) {
   double truncate = 1.0;
 
   // --- Funcao objetivo (fixos) ---
-  int    penalidade1 = -1;
-  int    penalidade2 = -1;
+  double    penalidade1 = -1;
+  double    penalidade2 = -1;
   double penalidade3 = -1;
   int    quantMin = 10;
   double alphaFO = 0.6;
