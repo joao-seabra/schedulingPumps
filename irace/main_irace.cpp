@@ -41,7 +41,7 @@ int main(int argc, char* argv[]) {
   int nivelMax = 18;
 
   // --- Busca Tabu ---
-  int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
+  double tamanhoListaTabu = 1; // tamanho da lista = |vetor solucao| * denominador
   double chancePR = 0.7;
   int iterAtivRC = 50;
   int iteracoesRC = 20;
@@ -87,8 +87,8 @@ int main(int argc, char* argv[]) {
   app.add_option("--vezesmax", vezesMax, "ILS: vezes no mesmo nivel");
   app.add_option("--nivelmax", nivelMax, "ILS: nivel maximo de perturbacao");
   
-  app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
-            "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+  app.add_option("--tamanho_lista_tabu", tamanhoListaTabu,
+            "Multiplicador do tamanho da lista tabu (|vetor solucao| * valor)");
   app.add_option("--chancePR", chancePR, "Busca Tabu com PR: chance de fazer um PR por passo");
   app.add_option("--iterAtivRC", iterAtivRC, "Busca Tabu com PR: número de passos antes de chamar PR");
   app.add_option("--iteracoesRC", iteracoesRC, "Busca Tabu com PR: número máximo de PR chamados");
@@ -128,7 +128,7 @@ int main(int argc, char* argv[]) {
   const double foBangBang = s.getFAvaliacao();
 
   double foFinal = foBangBang;
-  const int tamTabu = std::max(1, (int)(s.getVetorSolucao().size()) / std::max(1, tamanhoListaTabuDen));
+  const int tamTabu = std::max(1, (int)((s.getVetorSolucao().size()) * tamanhoListaTabu));
 
   switch (metodo) {
     case 1: { // Simulated Annealing

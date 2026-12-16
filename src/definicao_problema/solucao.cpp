@@ -113,7 +113,7 @@ double Solucao::calculaLambda(int nInterrupcoes){
 double Solucao::compoeFA(double energia, int nInterrupcoes, double excedente, double falta, double variacao){
   // Fa(s) montada
   // Fa divite no final para manter a escala
-  return (alpha * energia / Fa) + (beta  * nInterrupcoes / Fb ) + (penalidade1 * excedente + penalidade2 * falta + penalidade3 * variacao) / Fa * Fc;
+  return (alpha * energia / Fa) + (beta  * nInterrupcoes / Fb ) + (penalidade1 * excedente + penalidade2 * falta + penalidade3 * variacao) / (Fa * Fc);
 }
 
 double Solucao::funcaoAvaliacao(){

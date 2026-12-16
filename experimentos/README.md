@@ -4,7 +4,7 @@ Executa as metaheurísticas do projeto sobre as instâncias G01–G10 e exporta 
 
 ## Métodos
 
-`SA`, `SA_pr`, `ILS`, `ILS_pr`, `TABU`, `TABU_pr`, `BRKGA`, `BRKGA_pr` (o sufixo `_pr` indica path relinking).
+`SA`, `SA_pr`, `ILS`, `ILS_pr`, `TABU`, `TABU_pr`, `BRKGA`, `BRKGA_pr`, `IG`, `IG_pr` (o sufixo `_pr` indica path relinking).
 
 Todos partem da solução **Bang-Bang** (a mesma usada na calibração com irace) e param por **tempo de parede**. Para o SA, o cálculo da temperatura inicial conta dentro do limite.
 
@@ -36,7 +36,10 @@ Os fontes de `src/` **não são alterados nem copiados**, com uma exceção: o s
 # Teste rápido (cerca de 1 min): G01 e G10, 2 sementes, limites de 0,5 e 1 s
 python3 experimentos/executar_experimento.py --perfil teste
 
-# Experimento completo (cerca de 1 h com 3 processos)
+# Somente o iterated greedy
+python3 experimentos/executar_experimento.py --perfil teste --pasta resultados_ig --metodos IG IG_pr
+
+# Experimento completo (cerca de 1 h 40 min com 3 processos)
 python3 experimentos/executar_experimento.py --perfil completo --jobs 3
 
 # Refazer apenas os CSVs a partir dos resultados já gerados
@@ -87,6 +90,8 @@ Definidos em `PARAMETROS`, no início de `executar_experimento.py`. Permanecem f
 | TABU_pr | `divisor`=1, `chancepr`=0,137, `tamanhoelite`=12, `idmin`=0,1837, `truncate`=0,72 |
 | BRKGA | `pop`=2250, `elite`=0,2555, `mutante`=0,126, `herdar`=0,73 |
 | BRKGA_pr | `pop`=420, `elite`=0,12, `mutante`=0,13, `herdar`=0,54, `npr`=0,013 |
+| IG | `d`=2, `temperatura`=0,0002 |
+| IG_pr | `d`=2, `temperatura`=0,0024, `tamanhoelite`=18, `idmin`=0,0624, `truncate`=0,5345, `iterAtivRC`=200, `iteracoesRC`=36 |
 
 Função objetivo: peso da energia = 0,6, `quant_min` = 10.
 
@@ -174,6 +179,15 @@ python3 -m pip install numpy pandas scipy matplotlib
 python3 experimentos/analisar_resultados.py --pasta resultados_completo
 ```
 
+### Gráficos TTT (time-to-target)
+
+```bash
+# apenas os TTT
+python3 experimentos/analisar_resultados.py --pasta resultados_completo_p3_0 --so-ttt
+```
+
+A BKS de cada instância é a menor FO das pastas `resultados_comparativo*` (ou das passadas em `--bks`). Os alvos de 85% (fácil), 90% (médio) e 95% (difícil) são `BKS × 1,15`, `× 1,10` e `× 1,05`; mude com `--alvos`. A pasta da BKS precisa ter sido gerada com a mesma função objetivo da pasta analisada. Saídas: `figuras/ttt_<instância>`, `figuras/ttt_geral` e `tabelas/ttt_*.csv`.
+
 A saída vai para `resultados_completo/analise/` (`figuras/`, `tabelas/` e `relatorio.md`).
 
 | Opção | Descrição |
@@ -233,10 +247,10 @@ O `relatorio.md` resume tudo isso em texto, sem conclusões sobre superioridade;
 
 **Limitações a considerar ao interpretar:**
 
-- Entre instâncias, com N = 10, o Wilcoxon exato bilateral tem p mínimo de cerca de 0,002. Com 28 pares, o ajuste de Holm pode impedir qualquer resultado significativo; nesse caso use o diagrama de diferença crítica ou as comparações por instância.
+- Entre instâncias, com N = 10, o Wilcoxon exato bilateral tem p mínimo de cerca de 0,002. Com 45 pares, o ajuste de Holm pode impedir qualquer resultado significativo; nesse caso use o diagrama de diferença crítica ou as comparações por instância.
 - A ANOVA de medidas repetidas não corrige a esfericidade.
 - Nos limites menores que o máximo, as FOs vêm da curva de convergência e não da solução retornada.
 
 ## Estimativa de tempo
 
-Com 4 processos, o perfil completo leva cerca de 50 min nas execuções principais (8 métodos × 10 instâncias × 30 sementes × 5 s) mais cerca de 10 min de referência. O script mostra a estimativa antes de começar.
+Com 4 processos, o perfil completo leva cerca de 1 h nas execuções principais (10 métodos × 10 instâncias × 30 sementes × 5 s) mais cerca de 13 min de referência. O script mostra a estimativa antes de começar.

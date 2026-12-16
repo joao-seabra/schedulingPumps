@@ -239,7 +239,7 @@ int main(int argc, char const *argv[]){
       case 7: { // busca tabu 
         std::cout << "\nBusca Tabu:\n";
 
-        int tamanho_lista_tabu = (int) (s.getVetorSolucao().size()) / 2;
+        int tamanho_lista_tabu = (int) (s.getVetorSolucao().size() * 1.5);
         
         switch (menuPathRelinking()) {
           case 1: //sem path relinking
@@ -289,7 +289,7 @@ int main(int argc, char const *argv[]){
         double chanceHerdar = 0.748;
         double nPR = 0.5;
         
-        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 0.74, 2440, tempoMAX);
+        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 0.74, 1000, tempoMAX);
 
         std::cout << "\nSolucao do BRKGA:\n";
 

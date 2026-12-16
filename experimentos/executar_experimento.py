@@ -25,17 +25,22 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 
 PARAMETROS = {
-    "SA": dict(samax=1573, alpha=0.998, tempfinal=0.00001, beta=1.349, gamma=0.312),
+    "SA": dict(samax=1000, alpha=0.99, tempfinal=0.0001, beta=1.19, gamma=0.05),
     # PROVISORIO: SA_pr ainda nao passou pelo irace. Usa os valores do SA e os
     # de path relinking da main.cpp. Substitua apos a calibracao.
     "SA_pr": dict(samax=2210, alpha=0.995, tempfinal=0.0001, beta=1.778, gamma=0.101, tamanhoelite=31, idmin=0.279, truncate=0.72),
-    "ILS": dict(vezesmax=14, nivelmax=7),
+    "ILS": dict(vezesmax=4, nivelmax=18),
     "ILS_pr": dict(vezesmax=5, nivelmax=9, tamanhoelite=17, idmin=0.18, truncate=0.43),
-    "TABU": dict(divisor=1),
+    "TABU": dict(multiplicador=1.5),
     #"TABU_pr": dict(divisor=1, chancepr=0.137, tamanhoelite=12, idmin=0.1837, truncate=0.72),
-    "TABU_pr": dict(divisor=1, iterAtivRC=100, iteracoesRC=4, tamanhoelite=5, idmin=0.14, truncate=0.55),
+    "TABU_pr": dict(multiplicador=1.2, iterAtivRC=200, iteracoesRC=1, tamanhoelite=12, idmin=0.012, truncate=0.62),
     "BRKGA": dict(pop=2250, elite=0.2555, mutante=0.126, herdar=0.73),
     "BRKGA_pr": dict(pop=2311, elite=0.24, mutante=0.17, herdar=0.748, truncate=0.741, geracaoAtivPR=1000),
+    # IG e IG_pr: melhor elite de irace/resultados/irace_ig.Rdata e irace_ig_pr.Rdata.
+    # No IG_pr, iterAtivRC e iteracoesRC sao o iterAtivaPR e o iteracoesPR.
+    "IG": dict(d=2, temperatura=0.0002),
+    "IG_pr": dict(d=2, temperatura=0.0024, tamanhoelite=18, idmin=0.0624, truncate=0.53,
+                  iterAtivRC=200, iteracoesRC=36),
 }
 INSTANCIAS = [f"G{i:02d}" for i in range(1, 11)]
 
