@@ -31,9 +31,9 @@ PARAMETROS = {
     "SA_pr": dict(samax=2210, alpha=0.995, tempfinal=0.0001, beta=1.778, gamma=0.101, tamanhoelite=31, idmin=0.279, truncate=0.72),
     "ILS": dict(vezesmax=4, nivelmax=18),
     "ILS_pr": dict(vezesmax=5, nivelmax=9, tamanhoelite=17, idmin=0.18, truncate=0.43),
-    "TABU": dict(multiplicador=1.5),
+    "TABU": dict(multiplicador=1.95),
     #"TABU_pr": dict(divisor=1, chancepr=0.137, tamanhoelite=12, idmin=0.1837, truncate=0.72),
-    "TABU_pr": dict(multiplicador=1.2, iterAtivRC=200, iteracoesRC=1, tamanhoelite=12, idmin=0.012, truncate=0.62),
+    "TABU_pr": dict(multiplicador=2.1, iterAtivRC=200, iteracoesRC=1, tamanhoelite=4, idmin=0.023, truncate=0.41),
     "BRKGA": dict(pop=2250, elite=0.2555, mutante=0.126, herdar=0.73),
     "BRKGA_pr": dict(pop=2311, elite=0.24, mutante=0.17, herdar=0.748, truncate=0.741, geracaoAtivPR=1000),
     # IG e IG_pr: melhor elite de irace/resultados/irace_ig.Rdata e irace_ig_pr.Rdata.
@@ -42,7 +42,7 @@ PARAMETROS = {
     "IG_pr": dict(d=2, temperatura=0.0024, tamanhoelite=18, idmin=0.0624, truncate=0.53,
                   iterAtivRC=200, iteracoesRC=36),
 }
-INSTANCIAS = [f"G{i:02d}" for i in range(1, 11)]
+INSTANCIAS = [f"G{i:02d}" for i in range(1, 14)]
 
 PERFIS = {
     "teste":    dict(instancias=["G01", "G10"], sementes=3, limites=[0.5, 1], tempo_ref=5, sementes_ref=1),

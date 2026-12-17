@@ -70,7 +70,7 @@ int main(int argc, char* argv[]) {
   double    penalidade2 = -1;
   double penalidade3 = -1;
   int    quantMin = 10;
-  double alphaFO = 0.6;
+  double alphaFO = 0.5;
 
   app.add_option("-i,--instancia", nomeInstancia, "Nome da instancia (ex: T1R2B)")->required();
   app.add_option("--seed", seed, "Semente aleatoria enviada pelo irace");
