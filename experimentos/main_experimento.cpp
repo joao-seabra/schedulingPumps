@@ -15,6 +15,7 @@
 #include "meta_heuristicas/ils.h"
 #include "meta_heuristicas/busca_tabu.h"
 #include "meta_heuristicas/BRKGA.hpp"
+#include "meta_heuristicas/iterated_greedy.hpp"
 #include "rastreador.h"
 
 static std::map<std::string, std::string> args;
@@ -57,7 +58,7 @@ int main(int argc, char *argv[]){
   const double tempoMax = num("tempo");
 
   Instancia inst = leInstancia(txt("arq"), txt("consumo"));
-  Solucao s(inst, 10, -1, -1, 0, 0.6);   // quant_min = 10, peso da energia = 0.6
+  Solucao s(inst, 10, -1, -1, 0, 0.5);   // quant_min = 10, peso da energia = 0.5
   semente(static_cast<unsigned>(inteiro("seed")));
   solucaoBangBang(inst, s);               // mesma solucao inicial do irace
   const Solucao inicial = s;
@@ -85,7 +86,7 @@ int main(int argc, char *argv[]){
     ils_path_relinking(inst, s, inteiro("vezesmax"), inteiro("nivelmax"), tempoMax,
                        inteiro("tamanhoelite"), num("idmin"), num("truncate"));
   else if(metodo == "TABU" || metodo == "TABU_pr"){
-    const int lista = std::max(1, (int)s.getVetorSolucao().size() / inteiro("divisor"));
+    const int lista = std::max(1, (int)(s.getVetorSolucao().size() * num("multiplicador")));
     if(metodo == "TABU")
       busca_tabu(inst, s, lista, tempoMax);
     else
@@ -102,6 +103,11 @@ int main(int argc, char *argv[]){
     brkga(inst, s, inteiro("pop"), num("elite"), num("mutante"), num("herdar"),
           num("truncate"), inteiro("geracaoAtivPR"), tempoMax);
   }
+  else if(metodo == "IG")
+    iterated_greedy(inst, s, inteiro("d"), num("temperatura"), tempoMax);
+  else if(metodo == "IG_pr")
+    iterated_greedy_pr(inst, s, inteiro("d"), num("temperatura"), inteiro("tamanhoelite"), num("idmin"),
+                       num("truncate"), inteiro("iterAtivRC"), inteiro("iteracoesRC"), tempoMax);
   else { std::cerr << "Metodo desconhecido: " << metodo << "\n"; return 2; }
 
   const double duracao = cron.segundosDecorridos();

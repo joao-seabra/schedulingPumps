@@ -10,6 +10,12 @@ Gera, em <pasta>/analise/:
              nao parametricos (por instancia e entre instancias)
   relatorio.md
 
+Graficos TTT (time-to-target): para cada instancia, o tempo que cada execucao
+levou para chegar a um alvo derivado da BKS. A BKS e a menor FO das pastas
+resultados_comparativo* (ou das informadas em --bks). Como o problema e de
+minimizacao, a qualidade q vira o alvo BKS * (2 - q): 85% = BKS + 15%,
+90% = BKS + 10% e 95% = BKS + 5%.
+
 Definicao: RPD = 100 * (f - f_melhor_conhecida) / f_melhor_conhecida, onde a
 melhor conhecida e a menor FO avaliada na instancia (melhor_por_instancia.csv).
 Para a media, f e a FO media: RPD_medio = 100 * (f_medio - f_bk) / f_bk.
@@ -33,8 +39,8 @@ from scipy import stats
 
 warnings.filterwarnings("ignore")
 
-ORDEM = ["SA", "SA_pr", "ILS", "ILS_pr", "TABU", "TABU_pr", "BRKGA", "BRKGA_pr"]
-CORES = {"SA": "tab:blue", "ILS": "tab:orange", "TABU": "tab:green", "BRKGA": "tab:red"}
+ORDEM = ["SA", "SA_pr", "ILS", "ILS_pr", "TABU", "TABU_pr", "BRKGA", "BRKGA_pr", "IG", "IG_pr"]
+CORES = {"SA": "tab:blue", "ILS": "tab:orange", "TABU": "tab:green", "BRKGA": "tab:red", "IG": "tab:purple"}
 
 
 def estilo(m):
@@ -588,7 +594,7 @@ def testes_entre_instancias(out, vals, metodos, instancias, lim, alpha):
 
 
 def comparacao_pr(out, vals, pares, M, metodos, lim, alpha):
-    fam = [(b, f"{b}_pr") for b in ("SA", "ILS", "TABU", "BRKGA") if b in metodos and f"{b}_pr" in metodos]
+    fam = [(b, f"{b}_pr") for b in ("SA", "ILS", "TABU", "BRKGA", "IG") if b in metodos and f"{b}_pr" in metodos]
     linhas = []
     for base, com in fam:
         s = pares[((pares.A == base) & (pares.B == com)) | ((pares.A == com) & (pares.B == base))].copy()
@@ -623,6 +629,136 @@ def comparacao_pr(out, vals, pares, M, metodos, lim, alpha):
         g["t_pareado_p_holm"] = holm(g.t_pareado_p)
     out.csv(g, "efeito_path_relinking_global")
     return t, g
+
+
+# --------------------------------------------------------------------------- TTT
+NIVEIS = ("fácil", "médio", "difícil")
+
+
+def carrega_bks(pasta, dirs):
+    """Menor FO de cada instancia nas pastas de BKS. Recusa pastas geradas com
+    outra funcao objetivo (a FO da solucao Bang-Bang precisa coincidir)."""
+    ini = pd.read_csv(pasta / "csv" / "execucoes.csv").groupby("instancia").fo_inicial.first()
+    tabelas = []
+    for d in dirs:
+        if not (d / "csv" / "melhor_por_instancia.csv").exists():
+            print(f"AVISO: {d.name} nao tem csv/melhor_por_instancia.csv; ignorada na BKS.")
+            continue
+        ini_d = pd.read_csv(d / "csv" / "execucoes.csv").groupby("instancia").fo_inicial.first()
+        dif = [i for i in ini_d.index if i in ini.index and not np.isclose(ini_d[i], ini[i], rtol=1e-9)]
+        if dif:
+            print(f"AVISO: {d.name} usa outra funcao objetivo ou outras instancias (FO inicial "
+                  f"difere em {dif}); ignorada na BKS.")
+            continue
+        t = pd.read_csv(d / "csv" / "melhor_por_instancia.csv")[["instancia", "fo"]]
+        tabelas.append(t.assign(origem=d.name))
+    if not tabelas:
+        return pd.DataFrame(columns=["instancia", "fo", "origem"])
+    todas = pd.concat(tabelas, ignore_index=True)
+    return todas.loc[todas.groupby("instancia").fo.idxmin()].reset_index(drop=True)
+
+
+def tempos_ate_alvo(ex, cv, bks, qualidades):
+    """Uma linha por execucao e alvo. tempo_s = NaN se o alvo nao foi atingido."""
+    curvas = {k: (g.tempo_s.to_numpy(), g.fo.to_numpy()) for k, g in cv.groupby("id_execucao")}
+    ref = bks.set_index("instancia").fo
+    linhas = []
+    for r in ex[ex.instancia.isin(ref.index)].itertuples():
+        t, fo = curvas[r.id_execucao]
+        for k, q in enumerate(qualidades):
+            alvo = ref[r.instancia] * (2 - q)
+            ok = np.flatnonzero((fo <= alvo + 1e-9) & (t <= r.limite_s * 1.02))
+            linhas.append(dict(instancia=r.instancia, metodo=r.metodo, semente=r.semente,
+                               limite_s=r.limite_s, nivel=NIVEIS[k] if len(qualidades) == 3 else f"{q:.0%}",
+                               qualidade=q, bks=ref[r.instancia], alvo=alvo,
+                               tempo_s=t[ok[0]] if len(ok) else np.nan))
+    return pd.DataFrame(linhas)
+
+
+def desenha_ttt(ax, d, metodos):
+    """Probabilidade empirica p_i = (i - 0,5) / n. Execucoes que nao atingiram o
+    alvo contam em n, entao a curva para abaixo de 1."""
+    tmax = d.limite_s.max()
+    for m in metodos:
+        x = d[d.metodo == m].tempo_s
+        n = len(x)
+        t = np.sort(np.maximum(x.dropna().to_numpy(), 1e-4))  # t = 0 nao cabe no eixo log
+        p = (np.arange(1, len(t) + 1) - 0.5) / max(n, 1)
+        rotulo = f"{m} ({len(t)}/{n})"
+        if len(t):
+            ax.step(np.r_[t, max(tmax, t[-1])], np.r_[p, p[-1]], where="post", lw=1.1,
+                    label=rotulo, **estilo(m))
+            ax.plot(t, p, ls="none", marker=".", ms=4, color=estilo(m)["color"])
+        else:
+            ax.plot([], [], label=rotulo, **estilo(m))
+    ax.set_xscale("log")
+    ax.set_ylim(0, 1.02)
+    ax.grid(alpha=0.3, which="both", lw=0.4)
+    ax.set_xlabel("Tempo até o alvo (s)", fontsize=9)
+
+
+def figuras_ttt(out, ttt, metodos, instancias):
+    niveis = ttt[["nivel", "qualidade"]].drop_duplicates().sort_values("qualidade").to_numpy()
+
+    def figura(dados, nome, titulo, mostra_alvo):
+        f, axs = plt.subplots(1, len(niveis), figsize=(5 * len(niveis), 5), squeeze=False, sharey=True)
+        for ax, (nivel, q) in zip(axs[0], niveis):
+            d = dados[dados.nivel == nivel]
+            desenha_ttt(ax, d, metodos)
+            alvo = f": FO ≤ {d.alvo.iat[0]:.5f}" if mostra_alvo else ""
+            ax.set_title(f"{nivel.capitalize()} ({q:.0%} da BKS){alvo}", fontsize=10)
+            ax.legend(fontsize=7, ncol=2, title="método (atingiu/execuções)", title_fontsize=7,
+                      loc="upper center", bbox_to_anchor=(0.5, -0.17))
+        axs[0, 0].set_ylabel("Probabilidade acumulada")
+        f.suptitle(titulo)
+        f.tight_layout()
+        out.figura(f, nome)
+
+    for inst in instancias:
+        d = ttt[ttt.instancia == inst]
+        if len(d):
+            figura(d, f"ttt_{inst}", f"Time-to-target — {inst} (BKS = {d.bks.iat[0]:.6f})", True)
+    figura(ttt, "ttt_geral", f"Time-to-target — {ttt.instancia.nunique()} instâncias agregadas", False)
+
+
+def analise_ttt(out, pasta, ex, cv, metodos, instancias, dirs, qualidades):
+    bks = carrega_bks(pasta, dirs)
+    bks = bks[bks.instancia.isin(instancias)]
+    faltam = [i for i in instancias if i not in set(bks.instancia)]
+    if faltam:
+        print(f"AVISO: sem BKS para {faltam}; essas instancias ficam sem TTT.")
+    if bks.empty:
+        print("AVISO: nenhuma BKS utilizavel; graficos TTT nao gerados (veja --bks).")
+        return None
+    melhor = ex.groupby("instancia").fo_melhor_avaliada.min()
+    for r in bks.itertuples():
+        if melhor[r.instancia] < r.fo - 1e-9:
+            print(f"AVISO: {r.instancia}: a pasta analisada achou {melhor[r.instancia]:.6f}, "
+                  f"melhor que a BKS {r.fo:.6f}.")
+    if ex.groupby(["instancia", "metodo"]).size().min() < 30:
+        print("AVISO: menos de 30 execucoes por metodo; as curvas TTT ficam pouco confiaveis.")
+
+    ttt = tempos_ate_alvo(ex, cv, bks, qualidades)
+    out.csv(bks, "ttt_bks")
+    out.csv(ttt, "ttt_tempos")
+    g = ttt.groupby(["instancia", "metodo", "nivel", "qualidade", "alvo"], sort=False)
+    resumo = g.tempo_s.agg(execucoes="size", atingiram="count", tempo_mediano_dos_que_atingiram="median",
+                           tempo_max_dos_que_atingiram="max").reset_index()
+    resumo["atingiram_pct"] = 100 * resumo.atingiram / resumo.execucoes
+    out.csv(resumo, "ttt_resumo")
+    figuras_ttt(out, ttt, metodos, instancias)
+    return ttt
+
+
+def relatorio_ttt(out, ttt, metodos):
+    t = ttt.assign(ok=100 * ttt.tempo_s.notna()).pivot_table(index="metodo", columns="qualidade", values="ok")
+    t = t.reindex(metodos).rename(columns=lambda q: f"% que atingiu {q:.0%}").reset_index()
+    texto = ["", "## Time-to-target", "",
+             "Alvo = BKS × (2 − qualidade). Percentual de execuções, em todas as instâncias com BKS, "
+             "que chegou ao alvo dentro do limite de tempo.", "", tabela_md(t.round(1)), "",
+             "Figuras: `figuras/ttt_<instância>` e `figuras/ttt_geral`. Tempos: `tabelas/ttt_tempos.csv`.", ""]
+    with open(out.fig.parent / "relatorio.md", "a", encoding="utf-8") as f:
+        f.write("\n".join(texto))
 
 
 # --------------------------------------------------------------------------- relatorio
@@ -699,6 +835,11 @@ def main():
     ap.add_argument("--referencia-extra", nargs="+", default=[], metavar="DIR",
                     help="pastas de resultados adicionais (ex.: execucoes longas) usadas so para\n"
                          "recalcular a melhor FO conhecida")
+    ap.add_argument("--bks", nargs="+", metavar="DIR",
+                    help="pastas de onde sai a BKS do TTT (padrao: resultados_comparativo*)")
+    ap.add_argument("--alvos", nargs="+", type=float, default=[0.85, 0.90, 0.95],
+                    help="qualidades dos alvos TTT: q vira BKS * (2 - q)")
+    ap.add_argument("--so-ttt", action="store_true", help="gera apenas os graficos TTT")
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--formatos", nargs="+", default=["png"], choices=["png", "pdf", "svg"])
     ap.add_argument("--dpi", type=int, default=150)
@@ -719,6 +860,18 @@ def main():
     if lim not in limites:
         sys.exit(f"--limite deve ser um de {limites}")
     out = Saida(Path(a.saida).resolve() if a.saida else pasta / "analise", a.formatos, a.dpi)
+    if a.bks:
+        dirs_bks = [Path(d).resolve() for d in a.bks]
+    else:
+        raiz = Path(__file__).resolve().parent.parent
+        dirs_bks = sorted(d for d in raiz.glob("resultados_comparativo*") if d.is_dir())
+    if not all(0 < q <= 1 for q in a.alvos):
+        sys.exit("--alvos deve ter valores entre 0 e 1 (ex.: 0.85 0.90 0.95)")
+    print("Graficos TTT...")
+    ttt = analise_ttt(out, pasta, ex, cv, metodos, instancias, dirs_bks, sorted(a.alvos))
+    if a.so_ttt:
+        print(f"Pronto: {out.fig.parent}")
+        return
     print(f"{len(instancias)} instancias, {len(metodos)} metodos, limites {limites}, testes em {lim:g} s")
 
     out.csv(bk, "melhor_conhecida")
@@ -738,6 +891,8 @@ def main():
     pr_t, pr_g = comparacao_pr(out, vals, pares, M, metodos, lim, a.alpha)
     relatorio(out, pasta, vals, ex, lim, limites, a.alpha, t, normal, glob_i, pares, M, glob_e, rk, pa, cd,
               cliques, W_mw, pr_t, pr_g, bk)
+    if ttt is not None:
+        relatorio_ttt(out, ttt, metodos)
     print(f"Pronto: {out.fig.parent}")
 
 

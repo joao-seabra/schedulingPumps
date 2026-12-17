@@ -17,6 +17,7 @@
 #include "meta_heuristicas/ils.h"
 #include "meta_heuristicas/busca_tabu.h"
 #include "meta_heuristicas/BRKGA.hpp"
+#include "meta_heuristicas/iterated_greedy.hpp"
 
 
 void imprimeSolucao(const Instancia &inst, Solucao &s);
@@ -116,11 +117,21 @@ int main(int argc, char const *argv[]){
       }
 
       case 4: { // multi-start
-          std::cout << "\nMulti-Start:\n";
+          // std::cout << "\nMulti-Start:\n";
           cron = new Cronometro();
           
-          multistart(inst, s, tempoMAX);
+          // multistart(inst, s, tempoMAX);
           // multistartS(inst, s, tempoMAX);
+          // iterated_greedy(inst, s, 0.99, 4, 20, 0.0001, tempoMAX);
+          // iterated_greedy(inst, s, 2, 2e-4, tempoMAX);
+          int d = 2;
+          double temperatura = 0.0024;
+          int tamanhoElite = 18;
+          double id_min = 0.06;
+          double truncate = 0.53;
+          int iterAtivaPR = 200;
+          int iteracoesPR = 36;
+          iterated_greedy_pr(inst, s, d, temperatura, tamanhoElite, id_min, truncate, iterAtivaPR, iteracoesPR, tempoMAX);
           if(cron != nullptr){
             std::cout << std ::fixed << std::setprecision(8)
                       << "Tempo de execução = " << cron->segundosDecorridos()
@@ -228,7 +239,7 @@ int main(int argc, char const *argv[]){
       case 7: { // busca tabu 
         std::cout << "\nBusca Tabu:\n";
 
-        int tamanho_lista_tabu = (int) (s.getVetorSolucao().size()) / 2;
+        int tamanho_lista_tabu = (int) (s.getVetorSolucao().size() * 1.5);
         
         switch (menuPathRelinking()) {
           case 1: //sem path relinking
@@ -278,7 +289,7 @@ int main(int argc, char const *argv[]){
         double chanceHerdar = 0.748;
         double nPR = 0.5;
         
-        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 0.74, 2440, tempoMAX);
+        brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante, chanceHerdar, 0.74, 1000, tempoMAX);
 
         std::cout << "\nSolucao do BRKGA:\n";
 

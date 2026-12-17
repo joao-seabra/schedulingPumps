@@ -14,6 +14,7 @@
 #include "../src/meta_heuristicas/ils.h"
 #include "../src/meta_heuristicas/busca_tabu.h"
 #include "../src/meta_heuristicas/BRKGA.hpp"
+#include "../src/meta_heuristicas/iterated_greedy.hpp"
 
 // Calibracao via irace. Solucao inicial: SEMPRE Bang-Bang.
 // Saida (stdout): somente o custo final, em notacao fixa (sem 'e+06').
@@ -40,7 +41,7 @@ int main(int argc, char* argv[]) {
   int nivelMax = 18;
 
   // --- Busca Tabu ---
-  int tamanhoListaTabuDen = 2; // tamanho da lista = |vetor solucao| / denominador
+  double tamanhoListaTabu = 1; // tamanho da lista = |vetor solucao| * denominador
   double chancePR = 0.7;
   int iterAtivRC = 50;
   int iteracoesRC = 20;
@@ -55,14 +56,18 @@ int main(int argc, char* argv[]) {
   double chanceHerdar = 0.7;
   int    geracaoAtivPR = 1000;
 
+  // --- Iterated Greedy (com PR tambem usa iterAtivRC e iteracoesRC) ---
+  int    dIG = 4;
+  double temperaturaIG = 0.005;
+
   // --- Path Relinking ---
   int    tamanhoElite = 6;
   double idMin = 0.3;
   double truncate = 1.0;
 
   // --- Funcao objetivo (fixos) ---
-  int    penalidade1 = -1;
-  int    penalidade2 = -1;
+  double    penalidade1 = -1;
+  double    penalidade2 = -1;
   double penalidade3 = -1;
   int    quantMin = 10;
   double alphaFO = 0.6;
@@ -82,8 +87,8 @@ int main(int argc, char* argv[]) {
   app.add_option("--vezesmax", vezesMax, "ILS: vezes no mesmo nivel");
   app.add_option("--nivelmax", nivelMax, "ILS: nivel maximo de perturbacao");
   
-  app.add_option("--tamanho_lista_tabu", tamanhoListaTabuDen,
-            "Denominador do tamanho da lista tabu (|vetor solucao| / valor)");
+  app.add_option("--tamanho_lista_tabu", tamanhoListaTabu,
+            "Multiplicador do tamanho da lista tabu (|vetor solucao| * valor)");
   app.add_option("--chancePR", chancePR, "Busca Tabu com PR: chance de fazer um PR por passo");
   app.add_option("--iterAtivRC", iterAtivRC, "Busca Tabu com PR: número de passos antes de chamar PR");
   app.add_option("--iteracoesRC", iteracoesRC, "Busca Tabu com PR: número máximo de PR chamados");
@@ -95,6 +100,9 @@ int main(int argc, char* argv[]) {
   app.add_option("--geracaoAtivPR", geracaoAtivPR,
             "BRKGA com PR: o PR roda a cada (geracaoAtivPR + 1) geracoes (so com --pr 1)");
 
+
+  app.add_option("--d", dIG, "IG: posicoes destruidas");
+  app.add_option("--temperatura", temperaturaIG, "IG: temperatura constante");
 
   app.add_option("--tamanhoelite", tamanhoElite, "Path Relinking: tamanho do conjunto elite");
   app.add_option("--idmin", idMin, "Path Relinking: indice de diferenca minimo");
@@ -120,7 +128,7 @@ int main(int argc, char* argv[]) {
   const double foBangBang = s.getFAvaliacao();
 
   double foFinal = foBangBang;
-  const int tamTabu = std::max(1, (int)(s.getVetorSolucao().size()) / std::max(1, tamanhoListaTabuDen));
+  const int tamTabu = std::max(1, (int)((s.getVetorSolucao().size()) * tamanhoListaTabu));
 
   switch (metodo) {
     case 1: { // Simulated Annealing
@@ -157,6 +165,13 @@ int main(int argc, char* argv[]) {
       else // sem PR = versao com nPR = 0
         foFinal = brkga(inst, s, tamanhoPop, porcentagemElite, porcentagemMutante,
                         chanceHerdar, 0.0, tempoMax);
+      break;
+    case 5: // Iterated Greedy
+      if (usaPR)
+        foFinal = iterated_greedy_pr(inst, s, dIG, temperaturaIG, tamanhoElite, idMin,
+                    truncate, iterAtivRC, iteracoesRC, tempoMax);
+      else
+        foFinal = iterated_greedy(inst, s, dIG, temperaturaIG, tempoMax);
       break;
     default:
       break;

@@ -113,7 +113,7 @@ double Solucao::calculaLambda(int nInterrupcoes){
 double Solucao::compoeFA(double energia, int nInterrupcoes, double excedente, double falta, double variacao){
   // Fa(s) montada
   // Fa divite no final para manter a escala
-  return (alpha * energia / Fa) + (beta  * nInterrupcoes / Fb ) + (penalidade1 * excedente + penalidade2 * falta + penalidade3 * variacao) / Fa * Fc;
+  return (alpha * energia / Fa) + (beta  * nInterrupcoes / Fb ) + (penalidade1 * excedente + penalidade2 * falta + penalidade3 * variacao) / Fc;
 }
 
 double Solucao::funcaoAvaliacao(){
@@ -257,12 +257,15 @@ double custoPorM3(const Bomba &b, double tarifa){
 }
 
 double Solucao::calculaPenalidadeDura(){
-  double custoTotal = 0;
-  for(const Bomba &b:inst.bombas){
-    // custo de todas as bombas ficarem ligadas por 24 horas em horário de pico
-    custoTotal += calculaCustoEnergiaInstantaneo(b, inst.tarifaPico) * 60 * inst.nHoras;
+  // rho = Fc / q_min, com q_min = menor volume (m3) que um passo de quant_min minutos pode bombear.
+  // Uma violacao de um passo custa 1 na fa, e fo <= 1, entao nenhuma solucao inviavel
+  // (violacao >= q_min) tem fa menor que a de uma solucao viavel.
+  double qMin = std::numeric_limits<double>::max();
+  for(const Bomba &b : inst.bombas){
+    qMin = std::min(qMin, b.getFluxo() * quant_min);
   }
-  return custoTotal;
+
+  return calculaFc() / qMin;
 }
 
 double Solucao::calculaFa(){
