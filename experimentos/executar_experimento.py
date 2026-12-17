@@ -114,7 +114,8 @@ def rodar(exe, t, bruto):
     if not base.with_suffix(".txt").exists():
         base = RAIZ / "Instancia" / t["instancia"]
     cmd = [str(exe), "--arq", f"{base}.txt", "--consumo", f"{base}CONSUMO.txt",
-           "--metodo", t["metodo"], "--seed", str(t["semente"]), "--tempo", str(t["tempo"])]
+           "--metodo", t["metodo"], "--seed", str(t["semente"]), "--tempo", str(t["tempo"]),
+           "--cenario", t["cenario"]]
     for k, v in PARAMETROS[t["metodo"]].items():
         cmd += [f"--{k}", str(v)]
     p = subprocess.run(cmd, capture_output=True, text=True, errors="replace",
@@ -265,6 +266,8 @@ def main():
     ap.add_argument("--limites", nargs="+", type=float)
     ap.add_argument("--tempo-ref", type=float, help="tempo das rodadas de referencia (0 desliga)")
     ap.add_argument("--sementes-ref", type=int)
+    ap.add_argument("--cenario", choices=["A", "B"], default="A",
+                    help="cenario de volume final: A = V_N >= V_0 (rho3 = rho_max); B = sem cobranca (rho3 = 0)")
     ap.add_argument("--so-analise", action="store_true", help="apenas refaz os CSVs")
     a = ap.parse_args()
 
@@ -273,23 +276,25 @@ def main():
         if getattr(a, k) is not None:
             cfg[k] = getattr(a, k)
     cfg["metodos"] = a.metodos
+    cfg["cenario"] = a.cenario
     saida = Path(a.pasta or f"resultados_{a.perfil}").resolve()
     arq_cfg = saida / "metadados.json"
 
     if a.so_analise:
         meta = json.loads(arq_cfg.read_text(encoding="utf-8"))
         cfg = meta["config"]
+        cfg.setdefault("cenario", "A")
     tmax = max(cfg["limites"])
 
     tarefas = []
     for i in cfg["instancias"]:
         for m in cfg["metodos"]:
             for s in range(1, cfg["sementes"] + 1):
-                tarefas.append(dict(fase="principal", instancia=i, metodo=m, semente=s, tempo=tmax))
+                tarefas.append(dict(fase="principal", instancia=i, metodo=m, semente=s, tempo=tmax, cenario=cfg["cenario"]))
             if cfg["tempo_ref"] > 0:
                 for s in range(1, cfg["sementes_ref"] + 1):
                     tarefas.append(dict(fase="referencia", instancia=i, metodo=m,
-                                        semente=1000 + s, tempo=cfg["tempo_ref"]))
+                                        semente=1000 + s, tempo=cfg["tempo_ref"], cenario=cfg["cenario"]))
 
     if not a.so_analise:
         bruto = saida / "bruto"
