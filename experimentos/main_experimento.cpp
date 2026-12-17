@@ -58,7 +58,7 @@ int main(int argc, char *argv[]){
   const double tempoMax = num("tempo");
 
   Instancia inst = leInstancia(txt("arq"), txt("consumo"));
-  Solucao s(inst, 10, -1, -1, 0, 0.5);   // quant_min = 10, peso da energia = 0.5
+  Solucao s(inst, 10, -1, -1, -1, 0.5);   // quant_min = 10, peso da energia = 0.5
   semente(static_cast<unsigned>(inteiro("seed")));
   solucaoBangBang(inst, s);               // mesma solucao inicial do irace
   const Solucao inicial = s;
