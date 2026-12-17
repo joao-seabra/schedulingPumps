@@ -1,0 +1,223 @@
+{
+ "id": "G09",
+ "conjunto": "teste",
+ "descricao": "pequena (2 bombas)",
+ "eixo": "escala",
+ "seed_base": 2026,
+ "semente": [
+  2026,
+  9,
+  0
+ ],
+ "reducoes_rho": 0,
+ "tentativas_rejeitadas": [],
+ "parametros": {
+  "id": "G09",
+  "conjunto": "teste",
+  "familia": 9,
+  "tentativa": 0,
+  "eixo": "escala",
+  "descricao": "pequena (2 bombas)",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 2,
+    "rho": 0.55,
+    "perfil": "duplo_pico",
+    "banda_h": 3.5,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ "variaveis": 48,
+ "n_reservatorios": 1,
+ "n_bombas": 2,
+ "tarifa": {
+  "ponta_inicio": 18,
+  "ponta_fim": 21,
+  "fora": 0.1409,
+  "ponta": 0.7491,
+  "razao": 5.317
+ },
+ "reservatorios": [
+  {
+   "bombas": [
+    {
+     "q": 63.28,
+     "h": 34.95,
+     "ef": 0.712
+    },
+    {
+     "q": 63.08,
+     "h": 33.47,
+     "ef": 0.7
+    }
+   ],
+   "vmax": 744.78,
+   "vmin": 248.24,
+   "vini": 496.51,
+   "rho": 0.55,
+   "pico_consumo_sobre_capacidade": 1.1227,
+   "banda_h": 3.5,
+   "pos_inicial": 0.5,
+   "cv_vazao": 0.002,
+   "razao_vazoes": 1.0,
+   "consumo_na_ponta": 0.199,
+   "volume_util_em_dias_de_consumo": 0.298
+  }
+ ],
+ "referencia": {
+  "0.5": {
+   "A": {
+    "f_mip": 0.20616387943599465,
+    "limite_inferior": 0.20616387943599465,
+    "limite_lp": 0.19129832438376024,
+    "provado_otimo": true,
+    "tempo_mip_s": 1.1,
+    "interrupcoes": 5,
+    "parcela_interrupcoes": 0.137798585216819,
+    "volume_final_sobre_inicial": [
+     1.0096
+    ],
+    "bang_bang_niveis_ok": true,
+    "bang_bang_valido": false,
+    "bang_bang_deficit_final": 67.38000000000017,
+    "bang_bang_f": 6.614499955225949,
+    "solucao": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      60,
+      60,
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      60,
+      60,
+      60
+     ],
+     [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      0,
+      0,
+      0,
+      60,
+      60,
+      60
+     ]
+    ]
+   },
+   "B": {
+    "f_mip": 0.16793551280587038,
+    "limite_inferior": 0.16793551280587043,
+    "limite_lp": 0.15804355450817398,
+    "provado_otimo": true,
+    "tempo_mip_s": 0.8,
+    "interrupcoes": 3,
+    "parcela_interrupcoes": 0.101499999974149,
+    "volume_final_sobre_inicial": [
+     0.501
+    ],
+    "bang_bang_niveis_ok": true,
+    "bang_bang_valido": true,
+    "bang_bang_deficit_final": 67.38000000000017,
+    "bang_bang_f": 0.20549551641807032,
+    "solucao": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      60,
+      60,
+      60,
+      60,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "sensibilidade_cenario": 0.18542708225469048
+  }
+ }
+}
