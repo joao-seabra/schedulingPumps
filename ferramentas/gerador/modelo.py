@@ -1,8 +1,5 @@
-"""Replica, em Python, o parser e a funcao objetivo do C++ (solucao.cpp) e resolve o MIP exato."""
-import time
+"""Replica, em Python, o parser, a funcao objetivo e o Bang-Bang do C++ (solucao.cpp, construcao.cpp)."""
 import numpy as np
-from scipy.optimize import milp, LinearConstraint, Bounds
-from scipy.sparse import lil_matrix
 
 QUANT_MIN = 10
 PASSOS = 60 // QUANT_MIN
@@ -103,73 +100,3 @@ def bang_bang(inst):
                     bombeado += fluxo
             nivel = base + bombeado
     return x
-
-
-def resolve_reservatorio(inst, r, alpha, inteiro=True, tempo=60, cenario="A"):
-    """MIP de um reservatorio (eles sao independentes). Variaveis por (bomba, hora):
-    x = passos de 10 min, on, cheia, troca liga/desliga, lacuna."""
-    n, B = inst["n"], len(r["bombas"])
-    N = B * n
-    X, ON, CH, TR, LA = (k * N for k in range(5))
-    fa, fb = constantes(inst)
-    c = custo_minuto(inst)
-    obj = np.zeros(5 * N)
-    for j, b in enumerate(r["bombas"]):
-        obj[X + j * n: X + (j + 1) * n] = alpha * c[b] * QUANT_MIN / fa
-    obj[TR:TR + N] = (1 - alpha) / fb
-    obj[LA:LA + N] = 2 * (1 - alpha) / fb
-    linhas, lo, hi = [], [], []
-
-    def add(coef, a=-np.inf, b=np.inf):
-        linhas.append(coef); lo.append(a); hi.append(b)
-
-    for j in range(B):
-        for h in range(n):
-            i = j * n + h
-            add({X + i: 1, ON + i: -PASSOS}, b=0)
-            add({X + i: 1, ON + i: -1}, a=0)
-            add({X + i: 1, CH + i: -PASSOS}, a=0)
-            if h + 1 < n:
-                add({TR + i: 1, ON + i: -1, ON + i + 1: 1}, a=0)
-                add({TR + i: 1, ON + i: 1, ON + i + 1: -1}, a=0)
-            if 0 < h < n - 1:
-                add({LA + i: 1, ON + i - 1: -1, ON + i: -1, ON + i + 1: -1, CH + i: 1}, a=-2)
-    acum, coef = 0.0, {}
-    for h in range(n):
-        for j, b in enumerate(r["bombas"]):
-            coef[X + j * n + h] = inst["bombas"][b]["q"] * QUANT_MIN
-        acum += r["consumo"][h]
-        minimo = max(r["vmin"], r["vini"]) if (h == n - 1 and cenario == "A") else r["vmin"]  # A: final >= inicial; B: livre
-        add(dict(coef), a=minimo - r["vini"] + acum, b=r["vmax"] - r["vini"] + acum)
-    A = lil_matrix((len(linhas), 5 * N))
-    for k, linha in enumerate(linhas):
-        for col, val in linha.items():
-            A[k, col] = val
-    ub = np.ones(5 * N); ub[X:X + N] = PASSOS
-    integ = np.zeros(5 * N)
-    if inteiro:
-        integ[:3 * N] = 1
-    sol = milp(obj, constraints=LinearConstraint(A.tocsr(), lo, hi), bounds=Bounds(0, ub),
-               integrality=integ, options=dict(time_limit=tempo, mip_rel_gap=1e-7))
-    return sol
-
-
-def resolve(inst, alpha, tempo=60, cenario="A"):
-    x = np.zeros((len(inst["bombas"]), inst["n"]), int)
-    limite_inf = lp = 0.0
-    provado, t0 = True, time.time()
-    for r in inst["res"]:
-        rel = resolve_reservatorio(inst, r, alpha, inteiro=False, cenario=cenario)
-        sol = resolve_reservatorio(inst, r, alpha, tempo=tempo, cenario=cenario)
-        if rel.status == 2 or sol.x is None:
-            return None
-        lp += rel.fun
-        limite_inf += sol.mip_dual_bound if sol.mip_dual_bound is not None else rel.fun
-        provado &= sol.status == 0
-        for j, b in enumerate(r["bombas"]):
-            x[b] = np.rint(sol.x[j * inst["n"]:(j + 1) * inst["n"]]).astype(int) * QUANT_MIN
-    av = avalia(inst, x, alpha, cenario)
-    assert av["valida"], "solucao do MIP invalida no avaliador"
-    return dict(x=x, f=av["f"], interrupcoes=av["interrupcoes"], parcela_inter=av["parcela_inter"],
-                limite_inferior=float(limite_inf), limite_lp=float(lp), provado_otimo=bool(provado),
-                tempo_s=round(time.time() - t0, 1))

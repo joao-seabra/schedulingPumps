@@ -6,7 +6,9 @@ O projeto reúne:
 
 - o modelo do problema e a função de avaliação;
 - construtivos e métodos de refinamento;
-- quatro metaheurísticas (**SA**, **ILS**, **Busca Tabu**, **BRKGA**), cada uma com e sem **Path Relinking** (PR);
+- cinco metaheurísticas (**SA**, **ILS**, **Busca Tabu**, **BRKGA** e **Iterated Greedy**, esta usada nos experimentos e no irace), cada uma com e sem **Path Relinking** (PR);
+- um gerador de instâncias artificiais reprodutível (`ferramentas/gerador/`);
+- dois cenários de volume final (A e B), que mudam a exigência sobre o nível do reservatório no fim do dia;
 - calibração de parâmetros com **irace**;
 - um pipeline de experimentos e de análise estatística (Python).
 
@@ -38,8 +40,8 @@ https://github.com/joao-seabra/schedulingPumps.git
 ├── Makefile
 ├── Instancia/
 │   ├── T1R2B.txt, T2.txt, T3.txt, richmond_estresse.txt   # instâncias de referência
-│   ├── Calibracao/   C01–C03                              # usadas no irace
-│   └── Gerados/      G01–G11                              # usadas nos experimentos
+│   ├── Calibracao/   C01–C06                              # usadas no irace
+│   └── Gerados/      G01–G14                              # usadas nos experimentos
 │       (cada instância X tem também o arquivo XCONSUMO.txt)
 ├── src/
 │   ├── main.cpp                    # programa interativo (menu)
@@ -50,6 +52,9 @@ https://github.com/joao-seabra/schedulingPumps.git
 │   ├── interfaces/                 # menus
 │   └── utilitarios/                # aleatório, cronômetro, validação
 ├── irace/                          # calibração: main_irace.cpp, parameters_*.txt, scripts
+├── rodar_experimentos.sh           # pipeline do artigo: cenários A e B, análise e irace
+├── gerar_tabelas_paper.py          # tabelas LaTeX do artigo a partir de resultados_paper/
+├── ferramentas/gerador/            # gerador de instâncias artificiais (ver README próprio)
 └── experimentos/                   # execução em lote e análise estatística (ver README próprio)
 ```
 
@@ -63,6 +68,7 @@ https://github.com/joao-seabra/schedulingPumps.git
 | Calibração | R com o pacote [`irace`](https://mlopez-ibanez.github.io/irace/) e `bash` |
 | Experimentos | Python 3.8+ (biblioteca padrão) |
 | Análise dos resultados | `numpy`, `pandas`, `scipy`, `matplotlib` |
+| Gerador de instâncias | Python 3 e `numpy` |
 
 ---
 
@@ -107,7 +113,7 @@ Menu principal:
 
 Os métodos refinam a **solução atual**, então gere uma solução inicial (opção 1) antes de usá-los.
 
-Os parâmetros fixos do programa estão no início de `main()` (`src/main.cpp`): tempo máximo por metaheurística (`tempoMAX = 5` s), semente (`1000`), `quant_min = 10`, peso da energia `alpha = 0.6` e penalidades (`-1` = calculadas automaticamente). Os parâmetros de cada metaheurística ficam nos respectivos `case` do `switch`.
+Os parâmetros fixos do programa estão no início de `main()` (`src/main.cpp`): tempo máximo por metaheurística (`tempoMAX = 5` s), semente (`1000`), `quant_min = 10`, peso da energia `alpha = 0.6` (os experimentos usam 0,5) e penalidades (`-1` = calculadas automaticamente). Os parâmetros de cada metaheurística ficam nos respectivos `case` do `switch`.
 
 ---
 
@@ -134,15 +140,26 @@ FO(s) = α · E(s) / Fa  +  β · I(s) / Fb  +  (p1·excedente + p2·falta + p3�
 | `excedente` | Soma dos volumes acima da capacidade máxima do reservatório, hora a hora |
 | `falta` | Soma dos volumes abaixo do limite inferior, hora a hora |
 | `variação` | Quanto o nível final ficou abaixo do volume inicial (evita que o dia seguinte comece em desvantagem) |
-| `α`, `β` | Pesos: `α = 0.6` e `β = 1 − α` |
-| `Fa`, `Fb`, `Fc` | Constantes de normalização: custo de todas as bombas ligadas o dia todo, máximo estimado de liga/desliga e soma das capacidades dos reservatórios |
-| `p1`, `p2`, `p3` | Penalidades. Com valor `-1` (padrão), usa-se o custo de todas as bombas ligadas por `nHoras` na tarifa de pico |
+| `α`, `β` | Pesos: `β = 1 − α`. `α = 0.6` no `main.cpp` interativo e `α = 0.5` nos experimentos e no artigo. Não confundir com o nível de significância (`--alpha` do analisador, 0,05) nem com a taxa de resfriamento do SA |
+| `Fa`, `Fb`, `Fc` | Constantes de normalização: custo de todas as bombas ligadas o dia todo, máximo estimado de liga/desliga, `2·(nHoras − 2)·nBombas`, e soma das capacidades dos reservatórios (`F_V` no artigo) |
+| `p1`, `p2`, `p3` | Penalidades. Com valor `-1` (padrão), `p = ρ_max = Fc / min_b(Q_b · quant_min)` (`calculaPenalidadeDura`): uma violação de um passo de bombeamento custa 1 na parcela normalizada, então uma solução inviável nunca é melhor que uma viável. Os pesos são calculados a partir dos dados da instância, sem ajuste manual |
 
 **Interrupções.** Cada mudança de estado (ligada ↔ desligada) entre horas consecutivas de uma mesma bomba conta 1. Uma hora parcial (0 < minutos < 60) entre duas horas vizinhas ligadas forma uma "lacuna" e conta 2.
 
 **Energia.** A potência é calculada pela fórmula física `γ·Q·H/η` (γ = 9810 N/m³) a partir de vazão, altura de topo e eficiência da bomba, e não pelo valor de potência (kW) do arquivo. A tarifa pode ser única (pico/normal) ou por hora (ver formato das instâncias).
 
 **Viabilidade.** `validaSolucao` verifica se o nível de cada reservatório respeita os limites. A FO trata as violações por penalidade, então as metaheurísticas podem passar por soluções inviáveis.
+
+### Cenários de volume final
+
+Sem nenhuma exigência sobre o fim do dia, o otimizador tende a esvaziar o reservatório nas últimas horas, porque a água não bombeada não custa energia. Há dois cenários, escolhidos por `p3` (e, nos experimentos, por `--cenario`):
+
+| Cenário | Exigência | `p3` | Viabilidade no experimento |
+|---|---|---|---|
+| **A** (padrão) | Volume final ≥ volume inicial em cada reservatório (agendamento repetível dia após dia) | `ρ_max` | níveis horários **e** `deficit_final ≈ 0` |
+| **B** | Nenhuma sobre o volume final | `0` | só os níveis horários |
+
+A FO (`fa`) **não é comparável entre cenários nem entre instâncias**: dentro de cada cenário compare pelo desvio em relação à melhor solução conhecida (RPD); entre cenários compare `fo` junto com o volume final. Todas as soluções comparadas nos experimentos são viáveis, então a penalidade é nula e `fa = fo`.
 
 ---
 
@@ -171,12 +188,14 @@ b 0.75 5.516 21.1 38 0
 b 0.75 7.354 32.2 40 0
 ```
 
-Instâncias com vários reservatórios e bombas (como `richmond_estresse`, com 5 reservatórios e 7 bombas) usam as mesmas linhas `r` e `b`, e as bombas indicam o reservatório de destino.
+Instâncias com vários reservatórios e bombas (como `richmond_estresse`, com 5 reservatórios e 7 bombas) usam as mesmas linhas `r` e `b`, e as bombas indicam o reservatório de destino. Os reservatórios são independentes: a bomba adiciona água ao seu reservatório e não retira de outro.
+
+As instâncias `G*` e `C01–C03` são geradas por `ferramentas/gerador/gerar_instancias.py` (semente-base 2026, descrição de cada eixo de variação em `ferramentas/gerador/README.md`). Não há solução ótima conhecida; a referência é a melhor solução conhecida (BKS) obtida das execuções.
 
 | Conjunto | Uso |
 |---|---|
-| `T1R2B`, `T2`, `T3`, `Calibracao/C01–C03` | Calibração (irace) |
-| `Gerados/G01–G10` | Experimentos (G11 existe, mas não está no perfil padrão) |
+| `T1R2B`, `T2`, `T3`, `Calibracao/C01–C06` | Calibração (irace). O irace usa C01–C06 (`irace/instances-list.txt`); `C01–C03` são regeneráveis pelo gerador |
+| `Gerados/G01–G14` | Experimentos. O perfil `completo` usa G01–G13; a G14 (4 reservatórios, 12 bombas) é opcional (`--instancias`) |
 | `richmond_estresse` | Teste com rede maior |
 
 ---
@@ -228,13 +247,13 @@ make irace METODO=sa
 make irace METODO=tabu_pr NCORES=4
 ```
 
-Métodos aceitos: `sa`, `sa_pr`, `ils`, `ils_pr`, `tabu`, `tabu_pr`, `brkga`, `brkga_pr`.
+Métodos aceitos: `sa`, `sa_pr`, `ils`, `ils_pr`, `tabu`, `tabu_pr`, `brkga`, `brkga_pr`, `ig`, `ig_pr`.
 
 | Item | Descrição |
 |---|---|
 | `irace/parameters_<método>.txt` | Espaço de parâmetros de cada método |
 | `irace/scenario.txt` | Configurações estatísticas (teste de Friedman, `firstTest = 4`) |
-| `irace/instances-list.txt` | Instâncias de treino: `T1R2B`, `T2`, `T3`, `C01`–`C03` |
+| `irace/instances-list.txt` | Instâncias de treino: `Calibracao/C01` a `Calibracao/C06` |
 | `irace/run_irace.sh` | Define o orçamento por método e chama o irace |
 | `irace/target-runner` | Executa `exe_irace` e devolve o custo |
 
@@ -249,13 +268,27 @@ Execução direta de uma configuração:
             --samax 2930 --alpha 0.995 --tempfinal 1e-5 --beta 1.787 --gamma 0.079
 ```
 
-(`--metodo`: 1 = SA, 2 = ILS, 3 = Busca Tabu, 4 = BRKGA; `--pr`: 0 ou 1. A instância é procurada em `Instancia/<nome>.txt`, por exemplo `-i Calibracao/C01`.)
+(`--metodo`: 1 = SA, 2 = ILS, 3 = Busca Tabu, 4 = BRKGA, 5 = Iterated Greedy; `--pr`: 0 ou 1. A instância é procurada em `Instancia/<nome>.txt`, por exemplo `-i Calibracao/C01`.)
 
 ---
 
 ## Experimentos e análise
 
-A pasta `experimentos/` contém o pipeline de comparação entre os oito métodos (`SA`, `SA_pr`, `ILS`, `ILS_pr`, `TABU`, `TABU_pr`, `BRKGA`, `BRKGA_pr`) nas instâncias G01–G10:
+**Instâncias do artigo.** O artigo compara BT (`TABU`) e BTPR (`TABU_pr`) em dez instâncias artificiais, nos cenários A e B, com limite de 5 s e 30 sementes:
+
+| ID no artigo | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Instância | G01 | G02 | G03 | G05 | G06 | G09 | G10 | G11 | G12 | G14 |
+| Reservatórios / bombas | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 2 | 1 / 5 | 2 / 6 | 3 / 8 | 4 / 12 |
+
+O pipeline completo está em `rodar_experimentos.sh` (veja `experimentos/README.md`), e `gerar_tabelas_paper.py` gera as tabelas LaTeX a partir de `resultados_paper/`:
+
+```bash
+INSTANCIAS="G01 G02 G03 G05 G06 G09 G10 G11 G12 G14" bash rodar_experimentos.sh
+python3 gerar_tabelas_paper.py resultados_paper tabelas_resultados.tex
+```
+
+A pasta `experimentos/` contém o pipeline de comparação entre os métodos (`SA`, `ILS`, `TABU`, `BRKGA`, `IG` e suas versões `_pr`) nas instâncias G01–G13 (padrão do perfil `completo`):
 
 ```bash
 # Teste rápido (cerca de 1 min)
@@ -263,6 +296,9 @@ python3 experimentos/executar_experimento.py --perfil teste
 
 # Experimento completo
 python3 experimentos/executar_experimento.py --perfil completo --jobs 3
+
+# Cenário B (sem exigência de volume final); o padrão é o cenário A
+python3 experimentos/executar_experimento.py --perfil completo --cenario B --pasta resultados_completo_B --jobs 3
 
 # Análise estatística (figuras, tabelas e relatório)
 python3 experimentos/analisar_resultados.py --pasta resultados_completo
@@ -277,5 +313,7 @@ O executor grava CSVs com FO, gap, convergência e melhores soluções; o analis
 - O parâmetro de tempo é um critério de parada, então repetir a mesma semente pode dar resultados ligeiramente diferentes.
 - Instâncias de calibração (`T*`, `C*`) não devem ser usadas na comparação final, pois participaram da calibração.
 - O `SA_pr` ainda aparece como não calibrado nos experimentos (veja o aviso em `experimentos/README.md`).
-- Os valores de parâmetros no `main.cpp` e em `experimentos/executar_experimento.py` vêm de calibrações diferentes; confira qual conjunto usar em cada caso.
+- Os valores de parâmetros no `main.cpp` e em `experimentos/executar_experimento.py` vêm de calibrações diferentes; confira qual conjunto usar em cada caso. O `main.cpp` usa `α = 0.6` e o executor de experimentos usa `α = 0.5`.
+- Resultados de cenários diferentes devem ficar em pastas diferentes e ser analisados separadamente (a BKS é definida por cenário).
+- Não há solver exato (MIP) no projeto: nenhuma instância tem ótimo conhecido, e o BKS não é um limite inferior.
 - O `.gitignore` ignora executáveis, objetos, arquivos `.Rdata` e as pastas de resultados (`resultados_*`).
