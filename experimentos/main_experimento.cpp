@@ -34,15 +34,18 @@ static void imprimeVetor(const TipoVetorSolucao &v){
 }
 
 // Reavalia do zero e imprime as caracteristicas da solucao.
-static void imprimeSolucao(Instancia &inst, const Solucao &base, const TipoVetorSolucao &v){
+static void imprimeSolucao(Instancia &inst, const Solucao &base, const TipoVetorSolucao &v, bool exigeVolumeFinal){
   Solucao s = base;
   s.alteraVetorSolucao(v);
   double excedente, falta, variacao;
   s.calculaNivel(excedente, falta, variacao);
+  // Cenario A: alem dos limites horarios, exige V_N >= V_0 (deficit_final == 0).
+  // Cenario B: so os limites horarios.
+  const bool viavel = validaSolucao(inst, s) && (!exigeVolumeFinal || variacao <= 1e-3);
   std::cout << "{\"fo\":" << s.getFAvaliacao()
             << ",\"energia\":" << s.getCustoEnergia()
             << ",\"interrupcoes\":" << s.getNInterrupcoes()
-            << ",\"viavel\":" << (validaSolucao(inst, s) ? 1 : 0)
+            << ",\"viavel\":" << (viavel ? 1 : 0)
             << ",\"excedente\":" << excedente
             << ",\"falta\":" << falta
             << ",\"deficit_final\":" << variacao
@@ -58,7 +61,14 @@ int main(int argc, char *argv[]){
   const double tempoMax = num("tempo");
 
   Instancia inst = leInstancia(txt("arq"), txt("consumo"));
-  Solucao s(inst, 10, -1, -1, -1, 0.5);   // quant_min = 10, peso da energia = 0.5
+  // Cenario de volume final (Tabela 1 do paper):
+  //   A (padrao): penalidade3 = -1 -> o construtor calcula rho3 = rho_max (volume final >= inicial)
+  //   B         : penalidade3 =  0 -> sem cobranca pelo volume final
+  const std::string cenario = args.count("cenario") ? args["cenario"] : "A";
+  if(cenario != "A" && cenario != "B"){ std::cerr << "--cenario deve ser A ou B\n"; return 2; }
+  const double penalidade3 = (cenario == "B") ? 0.0 : -1.0;
+  const bool exigeVolumeFinal = (cenario == "A");
+  Solucao s(inst, 10, -1, -1, penalidade3, 0.5);   // quant_min = 10, peso da energia = 0.5
   semente(static_cast<unsigned>(inteiro("seed")));
   solucaoBangBang(inst, s);               // mesma solucao inicial do irace
   const Solucao inicial = s;
@@ -114,15 +124,15 @@ int main(int argc, char *argv[]){
   rastreador.ativo = false;
 
   std::cout << std::setprecision(15);
-  std::cout << "{\"duracao\":" << duracao
+  std::cout << "{\"cenario\":\"" << cenario << "\",\"duracao\":" << duracao
             << ",\"avaliacoes\":" << rastreador.avaliacoes
             << ",\"fo_inicial\":" << inicial.getFAvaliacao()
             << ",\"n_bombas\":" << inst.nBombas
             << ",\"n_horas\":" << inst.nHoras
             << ",\"retornada\":";
-  imprimeSolucao(inst, inicial, s.getVetorSolucao());
+  imprimeSolucao(inst, inicial, s.getVetorSolucao(), exigeVolumeFinal);
   std::cout << ",\"melhor\":";
-  imprimeSolucao(inst, inicial, rastreador.melhorVetor);
+  imprimeSolucao(inst, inicial, rastreador.melhorVetor, exigeVolumeFinal);
   std::cout << ",\"curva\":[";
   for(size_t i = 0; i < rastreador.pontos.size(); i++){
     const PontoConvergencia &p = rastreador.pontos[i];

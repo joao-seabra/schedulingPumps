@@ -9,7 +9,6 @@
   9,
   0
  ],
- "reducoes_rho": 0,
  "tentativas_rejeitadas": [],
  "parametros": {
   "id": "G09",
@@ -75,149 +74,22 @@
    "volume_util_em_dias_de_consumo": 0.298
   }
  ],
- "referencia": {
+ "bang_bang": {
   "0.5": {
    "A": {
-    "f_mip": 0.20616387943599465,
-    "limite_inferior": 0.20616387943599465,
-    "limite_lp": 0.19129832438376024,
-    "provado_otimo": true,
-    "tempo_mip_s": 1.1,
-    "interrupcoes": 5,
-    "parcela_interrupcoes": 0.137798585216819,
-    "volume_final_sobre_inicial": [
-     1.0096
-    ],
-    "bang_bang_niveis_ok": true,
-    "bang_bang_valido": false,
-    "bang_bang_deficit_final": 67.38000000000017,
-    "bang_bang_f": 6.614499955225949,
-    "solucao": [
-     [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      60,
-      60,
-      30,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      60,
-      60,
-      60
-     ],
-     [
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      0,
-      0,
-      0,
-      60,
-      60,
-      60
-     ]
-    ]
+    "niveis_ok": true,
+    "valido": false,
+    "deficit_final": 67.38000000000017,
+    "f": 6.614499955225949,
+    "interrupcoes": 6
    },
    "B": {
-    "f_mip": 0.16793551280587038,
-    "limite_inferior": 0.16793551280587043,
-    "limite_lp": 0.15804355450817398,
-    "provado_otimo": true,
-    "tempo_mip_s": 0.8,
-    "interrupcoes": 3,
-    "parcela_interrupcoes": 0.101499999974149,
-    "volume_final_sobre_inicial": [
-     0.501
-    ],
-    "bang_bang_niveis_ok": true,
-    "bang_bang_valido": true,
-    "bang_bang_deficit_final": 67.38000000000017,
-    "bang_bang_f": 0.20549551641807032,
-    "solucao": [
-     [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      20,
-      60,
-      60,
-      60,
-      60,
-      10,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     [
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      60,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-     ]
-    ]
-   },
-   "sensibilidade_cenario": 0.18542708225469048
+    "niveis_ok": true,
+    "valido": true,
+    "deficit_final": 67.38000000000017,
+    "f": 0.20549551641807032,
+    "interrupcoes": 6
+   }
   }
  }
 }

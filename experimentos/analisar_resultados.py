@@ -706,7 +706,7 @@ def figuras_ttt(out, ttt, metodos, instancias):
             d = dados[dados.nivel == nivel]
             desenha_ttt(ax, d, metodos)
             alvo = f": FO ≤ {d.alvo.iat[0]:.5f}" if mostra_alvo else ""
-            ax.set_title(f"{nivel.capitalize()} ({q:.0%} da BKS){alvo}", fontsize=10)
+            ax.set_title(f"{nivel.capitalize()} (alvo: BKS + {100 * (1 - q):.0f}%){alvo}", fontsize=10)
             ax.legend(fontsize=7, ncol=2, title="método (atingiu/execuções)", title_fontsize=7,
                       loc="upper center", bbox_to_anchor=(0.5, -0.17))
         axs[0, 0].set_ylabel("Probabilidade acumulada")

@@ -1,0 +1,526 @@
+[
+ {
+  "id": "G01",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "controle",
+  "descricao": "base (controle)",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 5.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G02",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "utilizacao",
+  "descricao": "utilizacao baixa",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.3,
+    "perfil": "duplo_pico",
+    "banda_h": 5.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G03",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "utilizacao",
+  "descricao": "utilizacao alta, pico de consumo na ponta",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.75,
+    "perfil": "coincidente",
+    "banda_h": 5.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333,
+    "pico_cap": 0.95
+   }
+  ]
+ },
+ {
+  "id": "G04",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "folga",
+  "descricao": "reservatorio apertado",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 2.5,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G05",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "folga/cenario",
+  "descricao": "reservatorio folgado, volume inicial alto",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 9,
+    "pos_inicial": 0.85,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G06",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "tarifa",
+  "descricao": "ponta deslocada (17h-19h59), consumo coincidente",
+  "tarifa": {
+   "ponta_inicio": 17,
+   "ponta_fim": 20
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.6,
+    "perfil": "coincidente",
+    "banda_h": 2.2,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333,
+    "pico_cap": 0.9
+   }
+  ]
+ },
+ {
+  "id": "G07",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "tarifa",
+  "descricao": "razao de tarifas moderada (2,5)",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21,
+   "razao": 2.5
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 5.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G08",
+  "conjunto": "teste",
+  "familia": 1,
+  "tentativa": 0,
+  "eixo": "tarifa",
+  "descricao": "tarifa quase plana (1,25), reservatorio apertado",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21,
+   "razao": 1.25
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.6,
+    "perfil": "coincidente",
+    "banda_h": 3.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G09",
+  "conjunto": "teste",
+  "familia": 9,
+  "tentativa": 0,
+  "eixo": "escala",
+  "descricao": "pequena (2 bombas)",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 2,
+    "rho": 0.55,
+    "perfil": "duplo_pico",
+    "banda_h": 3.5,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G10",
+  "conjunto": "teste",
+  "familia": 10,
+  "tentativa": 0,
+  "eixo": "bombas",
+  "descricao": "bombas heterogeneas (5 bombas, 1:8)",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "alta",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 5,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 6.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G11",
+  "conjunto": "teste",
+  "familia": 11,
+  "tentativa": 0,
+  "eixo": "reservatorios",
+  "descricao": "2 reservatorios heterogeneos",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "media",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 3,
+    "rho": 0.55,
+    "perfil": "duplo_pico",
+    "banda_h": 4.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333,
+    "heterogeneidade": "media"
+   },
+   {
+    "bombas": 3,
+    "rho": 0.45,
+    "perfil": "noturno",
+    "banda_h": 8.0,
+    "pos_inicial": 0.7,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G12",
+  "conjunto": "teste",
+  "familia": 12,
+  "tentativa": 0,
+  "eixo": "estresse",
+  "descricao": "3 reservatorios, apertado, Bang-Bang invalido",
+  "tarifa": {
+   "ponta_inicio": 19,
+   "ponta_fim": 22
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 3,
+    "rho": 0.7,
+    "perfil": "duplo_pico",
+    "banda_h": 3.0,
+    "pos_inicial": 0.25,
+    "vmin_frac": 0.3333,
+    "pico_cap": 1.1,
+    "heterogeneidade": "media"
+   },
+   {
+    "bombas": 2,
+    "rho": 0.4,
+    "perfil": "plano",
+    "banda_h": 6.5,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   },
+   {
+    "bombas": 3,
+    "rho": 0.6,
+    "perfil": "coincidente",
+    "banda_h": 4.0,
+    "pos_inicial": 0.35,
+    "vmin_frac": 0.3333
+   }
+  ],
+  "exigir_bb_invalido": true
+ },
+ {
+  "id": "G13",
+  "conjunto": "teste",
+  "familia": 13,
+  "tentativa": 0,
+  "eixo": "cenario",
+  "descricao": "reservatorio folgado, volume inicial baixo",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 9,
+    "pos_inicial": 0.1,
+    "vmin_frac": 0.3333
+   }
+  ]
+ },
+ {
+  "id": "G14",
+  "conjunto": "teste",
+  "familia": 14,
+  "tentativa": 0,
+  "eixo": "escala",
+  "descricao": "grande (4 reservatorios, 12 bombas)",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 3,
+    "rho": 0.5,
+    "perfil": "duplo_pico",
+    "banda_h": 5,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   },
+   {
+    "bombas": 3,
+    "rho": 0.55,
+    "perfil": "matutino",
+    "banda_h": 4.5,
+    "pos_inicial": 0.6,
+    "vmin_frac": 0.3333
+   },
+   {
+    "bombas": 3,
+    "rho": 0.45,
+    "perfil": "noturno",
+    "banda_h": 8,
+    "pos_inicial": 0.7,
+    "vmin_frac": 0.3333
+   },
+   {
+    "bombas": 3,
+    "rho": 0.6,
+    "perfil": "coincidente",
+    "banda_h": 4,
+    "pos_inicial": 0.4,
+    "vmin_frac": 0.3333
+   }
+  ],
+  "opcional": true
+ },
+ {
+  "id": "C01",
+  "conjunto": "calibracao",
+  "familia": 101,
+  "tentativa": 0,
+  "eixo": "calibracao",
+  "descricao": "pequena, 72 vars",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 3,
+    "rho": 0.4,
+    "perfil": "duplo_pico",
+    "banda_h": 4.0,
+    "pos_inicial": 0.4,
+    "vmin_frac": 0.25
+   }
+  ]
+ },
+ {
+  "id": "C02",
+  "conjunto": "calibracao",
+  "familia": 102,
+  "tentativa": 0,
+  "eixo": "calibracao",
+  "descricao": "media, 96 vars, heterogenea",
+  "tarifa": {
+   "ponta_inicio": 17,
+   "ponta_fim": 20
+  },
+  "heterogeneidade": "alta",
+  "ruido": 0.1,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 4,
+    "rho": 0.65,
+    "perfil": "coincidente",
+    "banda_h": 9.0,
+    "pos_inicial": 0.6,
+    "vmin_frac": 0.4
+   }
+  ]
+ },
+ {
+  "id": "C03",
+  "conjunto": "calibracao",
+  "familia": 103,
+  "tentativa": 0,
+  "eixo": "calibracao",
+  "descricao": "grande, 2 reservatorios, 120 vars",
+  "tarifa": {
+   "ponta_inicio": 18,
+   "ponta_fim": 21
+  },
+  "heterogeneidade": "baixa",
+  "ruido": 0.12,
+  "alphas": [
+   0.5
+  ],
+  "reservatorios": [
+   {
+    "bombas": 3,
+    "rho": 0.6,
+    "perfil": "noturno",
+    "banda_h": 3.5,
+    "pos_inicial": 0.35,
+    "vmin_frac": 0.3
+   },
+   {
+    "bombas": 2,
+    "rho": 0.45,
+    "perfil": "duplo_pico",
+    "banda_h": 8.0,
+    "pos_inicial": 0.5,
+    "vmin_frac": 0.3333
+   }
+  ]
+ }
+]

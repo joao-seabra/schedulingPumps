@@ -1,6 +1,6 @@
 # Experimentos — Scheduling de Bombas Hidráulicas
 
-Executa as metaheurísticas do projeto sobre as instâncias G01–G10 e exporta os resultados em CSV: FO média, melhor FO, duração, melhor solução e dados de convergência.
+Executa as metaheurísticas do projeto sobre as instâncias G01–G13 (padrão do perfil `completo`; a G14 entra com `--instancias`) e exporta os resultados em CSV: FO média, melhor FO, duração, melhor solução e dados de convergência.
 
 ## Métodos
 
@@ -33,7 +33,7 @@ Os fontes de `src/` **não são alterados nem copiados**, com uma exceção: o s
 ## Uso
 
 ```bash
-# Teste rápido (cerca de 1 min): G01 e G10, 2 sementes, limites de 0,5 e 1 s
+# Teste rápido (cerca de 1 min): G01 e G10, 3 sementes, limites de 0,5 e 1 s
 python3 experimentos/executar_experimento.py --perfil teste
 
 # Somente o iterated greedy
@@ -50,10 +50,10 @@ python3 experimentos/executar_experimento.py --perfil completo --so-analise
 
 | | `teste` | `completo` |
 |---|---|---|
-| Instâncias | G01, G10 | G01–G10 |
-| Sementes por método e instância | 2 | 30 (1 a 30) |
+| Instâncias | G01, G10 | G01–G13 |
+| Sementes por método e instância | 3 | 30 (1 a 30) |
 | Limites de tempo | 0,5 s e 1 s | 1 s, 2 s e 5 s |
-| Referência (tempo / sementes) | 2 s / 1 | 10 s / 3 (sementes 1001 a 1003) |
+| Referência (tempo / sementes) | 5 s / 1 | 10 s / 3 (sementes 1001 a 1003) |
 
 ### Opções
 
@@ -62,7 +62,8 @@ python3 experimentos/executar_experimento.py --perfil completo --so-analise
 | `--perfil {teste,completo}` | Perfil base (padrão: `teste`). |
 | `--pasta DIR` | Pasta de saída (padrão: `resultados_<perfil>`). |
 | `--jobs N` | Processos em paralelo (padrão: mín(4, núcleos − 1)). |
-| `--instancias G01 G02 ...` | Sobrescreve a lista de instâncias (ex.: para incluir a G11). |
+| `--instancias G01 G02 ...` | Sobrescreve a lista de instâncias (ex.: para incluir a G14). |
+| `--cenario {A,B}` | Cenário de volume final (padrão: `A`). Ver a seção abaixo. |
 | `--metodos SA ILS ...` | Sobrescreve a lista de métodos. |
 | `--sementes N` | Sobrescreve o número de sementes (1..N). |
 | `--limites 1 2 5` | Sobrescreve os limites; **o maior é o tempo real das execuções**. |
@@ -76,24 +77,68 @@ python3 experimentos/executar_experimento.py --perfil completo --so-analise
 - Se a execução for interrompida, rode **o mesmo comando** de novo: apenas as execuções que faltam são refeitas.
 - A pasta guarda uma impressão digital da configuração (parâmetros, instâncias, código-fonte e script). Se algo disso mudou, o script se recusa a misturar resultados e pede outra `--pasta`.
 
+## Cenários de volume final (A e B)
+
+| Cenário | Exigência | Penalidade `p3` | Execução é viável se |
+|---|---|---|---|
+| `A` (padrão) | Volume final ≥ volume inicial | `ρ_max` | níveis horários OK **e** `deficit_final` ≤ 1e-3 |
+| `B` | Nenhuma sobre o volume final | `0` | níveis horários OK |
+
+O cenário vale para a pasta inteira (execuções principais e de referência) e entra na impressão digital da configuração, então **cada cenário deve ter sua própria `--pasta`** (por exemplo `resultados_A` e `resultados_B`). A FO não é comparável entre cenários, e a BKS e o RPD são calculados dentro de cada cenário.
+
+## Reproduzindo o protocolo do artigo
+
+O artigo compara `TABU` (BT) e `TABU_pr` (BTPR) em **dez instâncias**, nos cenários A e B, com 30 sementes (1 a 30, as mesmas para os dois métodos) e limite de 5 s. Os IDs 1 a 10 das tabelas do artigo seguem a ordem abaixo:
+
+| ID no artigo | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Instância | G01 | G02 | G03 | G05 | G06 | G09 | G10 | G11 | G12 | G14 |
+| Reservatórios / bombas | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 2 | 1 / 5 | 2 / 6 | 3 / 8 | 4 / 12 |
+
+As demais instâncias de `Instancia/Gerados/` (G04, G07, G08, G13) não entram no artigo. O ID do artigo é a posição da instância na lista `instancias` do `metadados.json` (é assim que `gerar_tabelas_paper.py` numera as linhas).
+
+A forma mais simples é o script da raiz, que roda os dois cenários, a análise e, no fim, o irace:
+
+```bash
+INSTANCIAS="G01 G02 G03 G05 G06 G09 G10 G11 G12 G14" bash rodar_experimentos.sh   # sem INSTANCIAS, usa todas as G*.txt
+SMOKE=1 bash rodar_experimentos.sh        # teste rápido (~10 min) para validar o ambiente
+SKIP_IRACE=1 bash rodar_experimentos.sh   # só os cenários A e B e a análise
+```
+
+Variáveis do script: `OUT` (padrão `resultados_paper`), `JOBS` (3), `SEEDS` (30), `LIMITES` ("1 2 5"; o maior é o tempo real), `TEMPO_REF` (60) e `SEEDS_REF` (3) para a busca da BKS, `IRACE_METODOS` ("sa sa_pr brkga brkga_pr"), `SKIP_IRACE` e `SKIP_ANALISE`. Se interromper, rode o mesmo comando de novo: só o que falta é refeito. Saída em `resultados_paper/`: `ambiente.txt` (CPU, SO, compilador), `cenario_A/` e `cenario_B/` (CSVs, figuras e `analise/relatorio.md`), `irace/` (elites e `parametros_sugeridos.txt`), `logs/` e `RESUMO.txt`.
+
+O mesmo, sem o script (por cenário):
+
+```bash
+python3 experimentos/executar_experimento.py --perfil completo --cenario A --pasta resultados_paper/cenario_A \
+    --instancias G01 G02 G03 G05 G06 G09 G10 G11 G12 G14 --metodos TABU TABU_pr \
+    --sementes 30 --limites 1 2 5 --tempo-ref 60 --sementes-ref 3 --jobs 3
+python3 experimentos/analisar_resultados.py --pasta resultados_paper/cenario_A --bks resultados_paper/cenario_A
+# repita com --cenario B e a pasta cenario_B
+```
+
+As tabelas LaTeX do artigo (`tabelas_resultados.tex`) saem de `python3 gerar_tabelas_paper.py [resultados_paper] [saida.tex]`, que lê `csv/execucoes.csv` e `analise/tabelas/melhor_conhecida.csv` de cada cenário (limite de 5 s, só execuções viáveis).
+
+A BKS é a menor `fo` viável entre as 3 execuções de 60 s e todas as execuções principais do mesmo cenário. Ela **não é o ótimo** e inclui as execuções dos próprios métodos comparados, então o RPD não é negativo. Como as execuções são limitadas por tempo, o resultado depende da máquina e da carga durante a rodada (o artigo usa um AMD Ryzen 7 3700U, 4 núcleos e 8 *threads*, com 3 execuções em paralelo); use no máximo (núcleos físicos − 1) processos.
+
 ## Parâmetros dos métodos
 
 Definidos em `PARAMETROS`, no início de `executar_experimento.py`. Permanecem fixos em todas as repetições; apenas a semente varia.
 
 | Método | Parâmetros |
 |---|---|
-| SA | `samax`=2930, `alpha`=0,995, `tempfinal`=1e-5, `beta`=1,787, `gamma`=0,079 |
-| SA_pr | **provisório**: os do SA, mais `tamanhoelite`=6, `idmin`=0,3, `truncate`=1,0 |
-| ILS | `vezesmax`=14, `nivelmax`=7 |
+| SA | `samax`=1000, `alpha`=0,99, `tempfinal`=1e-4, `beta`=1,19, `gamma`=0,05 |
+| SA_pr | **provisório**: `samax`=2210, `alpha`=0,995, `tempfinal`=1e-4, `beta`=1,778, `gamma`=0,101, `tamanhoelite`=31, `idmin`=0,279, `truncate`=0,72 |
+| ILS | `vezesmax`=4, `nivelmax`=18 |
 | ILS_pr | `vezesmax`=5, `nivelmax`=9, `tamanhoelite`=17, `idmin`=0,18, `truncate`=0,43 |
-| TABU | `divisor`=1 (lista tabu = \|vetor\| / divisor) |
-| TABU_pr | `divisor`=1, `chancepr`=0,137, `tamanhoelite`=12, `idmin`=0,1837, `truncate`=0,72 |
+| TABU | `multiplicador`=1,95 (lista tabu `L` = ⌊\|vetor\| · multiplicador⌋; o tempo tabu é sorteado em [0,8 L; 1,2 L]) |
+| TABU_pr | `multiplicador`=2,1, `iterAtivRC`=200, `iteracoesRC`=1, `tamanhoelite`=4, `idmin`=0,023, `truncate`=0,41 (versão com `chancepr` comentada no código) |
 | BRKGA | `pop`=2250, `elite`=0,2555, `mutante`=0,126, `herdar`=0,73 |
-| BRKGA_pr | `pop`=420, `elite`=0,12, `mutante`=0,13, `herdar`=0,54, `npr`=0,013 |
+| BRKGA_pr | `pop`=2311, `elite`=0,24, `mutante`=0,17, `herdar`=0,748, `truncate`=0,741, `geracaoAtivPR`=1000 |
 | IG | `d`=2, `temperatura`=0,0002 |
-| IG_pr | `d`=2, `temperatura`=0,0024, `tamanhoelite`=18, `idmin`=0,0624, `truncate`=0,5345, `iterAtivRC`=200, `iteracoesRC`=36 |
+| IG_pr | `d`=2, `temperatura`=0,0024, `tamanhoelite`=18, `idmin`=0,0624, `truncate`=0,53, `iterAtivRC`=200, `iteracoesRC`=36 |
 
-Função objetivo: peso da energia = 0,6, `quant_min` = 10.
+Função objetivo: peso da energia α = 0,5 (β = 0,5), `quant_min` = 10 (o `main.cpp` interativo usa α = 0,6). Os parâmetros de TABU e TABU_pr são os do artigo (calibrados com irace), em que `k` = `multiplicador`, `E_max` = `tamanhoelite`, `ID_min` = `idmin`, `τ` = `truncate`, `I_ativ` = `iterAtivRC` e `I_PR` = `iteracoesRC`.
 
 > **Atenção:** o SA_pr ainda não foi calibrado. Rode `make irace METODO=sa_pr` e atualize os valores acima antes da rodada definitiva. O script imprime um aviso enquanto isso não for feito.
 
@@ -166,7 +211,7 @@ Só execuções principais. Para cada instância × método, em uma grade de tem
 ## Observações para a análise
 
 - Em algumas instâncias (por exemplo G02) a solução Bang-Bang inicial é inviável e tem FO da ordem de 10⁶. Em gráficos de convergência use escala logarítmica ou omita o ponto inicial.
-- A G11 existe em `Instancia/Gerados/` mas não faz parte da configuração padrão. Instâncias de calibração (`C01`–`C03`) e `T1R2B`, `T2`, `T3` não devem ser usadas na comparação, pois foram usadas no irace.
+- A G14 existe em `Instancia/Gerados/` mas não faz parte da configuração padrão (o perfil `completo` vai até a G13). Instâncias de calibração (`C01`–`C06`) e `T1R2B`, `T2`, `T3` não devem ser usadas na comparação, pois foram usadas no irace.
 - O BRKGA não compara a última geração com a melhor solução antes de retornar, o que pode fazer `fo_retornada` ser pior que `fo_melhor_avaliada` (visto em limites curtos). Confira essa diferença no `execucoes.csv` e decida se corrige o código antes da rodada definitiva.
 - Para uma melhor FO de referência mais forte, aumente `--tempo-ref` (por exemplo 60).
 
@@ -186,7 +231,7 @@ python3 experimentos/analisar_resultados.py --pasta resultados_completo
 python3 experimentos/analisar_resultados.py --pasta resultados_completo_p3_0 --so-ttt
 ```
 
-A BKS de cada instância é a menor FO das pastas `resultados_comparativo*` (ou das passadas em `--bks`). Os alvos de 85% (fácil), 90% (médio) e 95% (difícil) são `BKS × 1,15`, `× 1,10` e `× 1,05`; mude com `--alvos`. A pasta da BKS precisa ter sido gerada com a mesma função objetivo da pasta analisada. Saídas: `figuras/ttt_<instância>`, `figuras/ttt_geral` e `tabelas/ttt_*.csv`.
+A BKS de cada instância é a menor FO das pastas `resultados_comparativo*` (ou das passadas em `--bks`). Os alvos fácil, médio e difícil são `BKS × 1,15`, `× 1,10` e `× 1,05`, isto é, 15%, 10% e 5% **acima** da BKS (`--alvos` recebe as qualidades `q` = 0,85, 0,90 e 0,95, e o alvo é `BKS × (2 − q)`; mude com `--alvos`). A pasta da BKS precisa ter sido gerada com a mesma função objetivo **e o mesmo cenário (A ou B)** da pasta analisada. Saídas: `figuras/ttt_<instância>`, `figuras/ttt_geral` e `tabelas/ttt_*.csv`. A figura agregada (`ttt_geral`) soma todas as instâncias (n execuções por método = instâncias × sementes); o patamar inicial em torno de 10% vem de instâncias em que o alvo é atingido quase de imediato, e a curva agregada pode esconder instâncias em que um método é pior.
 
 A saída vai para `resultados_completo/analise/` (`figuras/`, `tabelas/` e `relatorio.md`).
 
@@ -196,7 +241,11 @@ A saída vai para `resultados_completo/analise/` (`figuras/`, `tabelas/` e `rela
 | `--saida DIR` | Pasta de saída (padrão: `<pasta>/analise`). |
 | `--limite S` | Limite de tempo usado nos testes e nas figuras de RPD (padrão: o maior). |
 | `--referencia-extra DIR [DIR ...]` | Pastas de resultados adicionais (ex.: execuções longas) usadas para recalcular a melhor FO conhecida. |
-| `--alpha A` | Nível de significância (padrão: 0,05). |
+| `--bks DIR [DIR ...]` | Pastas de onde sai a BKS dos gráficos TTT (padrão: `resultados_comparativo*`). |
+| `--alvos Q [Q ...]` | Qualidades `q` dos alvos TTT, em (0, 1]; o alvo é `BKS × (2 − q)` (padrão: 0,85 0,90 0,95, isto é, BKS + 15%, 10% e 5%). |
+| `--so-ttt` | Gera apenas os gráficos TTT. |
+| `--alpha A` | **Nível de significância** (padrão: 0,05). Não é o peso α da energia da função objetivo. |
+| `--dpi N` | Resolução das figuras (padrão: 150). |
 | `--formatos png pdf svg` | Formatos das figuras (padrão: `png`). |
 | `--escala-x {log,linear}` | Eixo do tempo nas curvas de convergência (padrão: `log`). |
 | `--escala-y {symlog,log,linear}` | Eixo y das curvas (padrão: `symlog`). |
@@ -244,6 +293,8 @@ Métodos com o mesmo nome base têm a mesma cor, e a versão com path relinking 
 Tabelas adicionais: `rpd_por_instancia` (RPD médio, desvio, mediana, IQR, mínimo e máximo, para cada limite), `rpd_geral`, `ranking_medio`, e `efeito_path_relinking_por_instancia` / `efeito_path_relinking_global`, que comparam cada método com a sua versão `_pr`.
 
 O `relatorio.md` resume tudo isso em texto, sem conclusões sobre superioridade; ele apenas reporta os resultados dos testes.
+
+Para comparar apenas BT e BTPR (como no artigo), o teste por instância é o U de Mann-Whitney bilateral sobre o RPD das 30 execuções (amostras independentes, pois a mesma semente não implica o mesmo caminho), com o δ de Cliff como tamanho do efeito (desprezível < 0,147, pequeno < 0,33, médio < 0,474, grande acima). Entre instâncias usam-se o Wilcoxon dos postos sinalizados e o t pareado sobre o RPD médio. Com só dois métodos não há ajuste de Holm entre métodos, e o ajuste para as dez instâncias deve ser indicado à parte.
 
 **Limitações a considerar ao interpretar:**
 

@@ -1,4 +1,4 @@
-id,eixo,descricao,variaveis,reservatorios,bombas,ponta,razao_tarifa,alpha,rho,pico_cap,banda_h,pos_inicial,cv_vazao,consumo_na_ponta,fA_mip,fA_lb,fA_provado,fB_mip,fB_lb,fB_provado,sens_cenario,inter_A,inter_B,bbA_niveis_ok,bbA_f,bbB_f
-C01,calibracao,"pequena, 72 vars",72,1,3,18-20h,5.317,0.5,0.40,0.80,4.00,0.40,0.04,0.21,0.143535,0.143535,1,0.122649,0.122649,1,0.146,4,3,1,0.306531,0.306531
-C02,calibracao,"media, 96 vars, heterogenea",96,1,4,17-19h,5.317,0.5,0.65,1.93,9.00,0.60,0.70,0.25,0.217857,0.217857,1,0.059311,0.059311,1,0.728,5,1,0,1229.936889,230.118335
-C03,calibracao,"grande, 2 reservatorios, 120 vars",120,2,5,18-20h,5.317,0.5,0.60;0.45,1.71;0.93,3.50;8.00,0.35;0.50,0.04;0.03,0.06;0.23,0.194243,0.194243,1,0.158604,0.158603,1,0.183,5,4,0,28.883401,25.559471
+id,eixo,descricao,variaveis,reservatorios,bombas,ponta,razao_tarifa,alpha,rho,pico_cap,banda_h,pos_inicial,cv_vazao,consumo_na_ponta,inter_bbA,inter_bbB,bbA_niveis_ok,bbA_f,bbB_f
+C01,calibracao,"pequena, 72 vars",72,1,3,18-20h,5.317,0.5,0.40,0.80,4.00,0.40,0.04,0.21,9,9,1,0.306531,0.306531
+C02,calibracao,"media, 96 vars, heterogenea",96,1,4,17-19h,5.317,0.5,0.65,1.93,9.00,0.60,0.70,0.25,4,4,0,1229.936889,230.118335
+C03,calibracao,"grande, 2 reservatorios, 120 vars",120,2,5,18-20h,5.317,0.5,0.60;0.45,1.71;0.93,3.50;8.00,0.35;0.50,0.04;0.03,0.06;0.23,8,8,0,28.883401,25.559471

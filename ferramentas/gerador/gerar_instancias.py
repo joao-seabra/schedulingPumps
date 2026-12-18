@@ -11,7 +11,8 @@ Convencoes alinhadas ao artigo:
     com a ponta deslocada);
   - reservatorios independentes, bombas de vazao e eficiencia constantes;
   - alpha = 0,5 (padrao dos experimentos);
-  - referencia exata (MIP) nos DOIS cenarios de volume final: A (V_N >= V_0) e B (sem exigencia).
+  - o metadado de cada instancia traz o desempenho do Bang-Bang nos DOIS cenarios de volume final:
+    A (V_N >= V_0) e B (sem exigencia). O gerador nao resolve o problema (nao ha solver exato).
 Formato de saida identico ao lido por leInstancia() (arquivo .txt, CONSUMO.txt) + .meta.json.
 """
 import argparse, csv, json, os
@@ -140,7 +141,7 @@ def caracteriza(cfg, reservs, inst):
     return out
 
 
-def gera(cfg, seed_base, pasta, tempo_mip):
+def gera(cfg, seed_base, pasta):
     nvars = N_HORAS * sum(r["bombas"] for r in cfg["reservatorios"])
     rejeitadas = []
     if cfg.get("exigir_bb_invalido"):
@@ -152,37 +153,23 @@ def gera(cfg, seed_base, pasta, tempo_mip):
             cfg = dict(cfg, tentativa=cfg["tentativa"] + 1)
             assert len(rejeitadas) < 200, f"{cfg['id']}: nenhum sorteio com Bang-Bang invalido"
     alphas = cfg.get("alphas", [ALPHA])
-    for reducao in range(11):  # se inviavel, reduz o consumo em 3% por vez
-        reservs = monta(cfg, seed_base, 0.97 ** reducao)
-        inst = modelo.le_instancia(*grava(cfg, reservs, pasta, seed_base))
-        sols = {(a, c): modelo.resolve(inst, a, tempo_mip, c) for a in alphas for c in "AB"}
-        if all(sols.values()):
-            break
-    else:
-        raise RuntimeError(f"{cfg['id']}: inviavel apos 10 reducoes de rho")
+    reservs = monta(cfg, seed_base, 1.0)
+    inst = modelo.le_instancia(*grava(cfg, reservs, pasta, seed_base))
     xbb = modelo.bang_bang(inst)
     t = tarifa(cfg["tarifa"])
     meta = dict(id=cfg["id"], conjunto=cfg["conjunto"], descricao=cfg["descricao"], eixo=cfg.get("eixo", ""),
                 seed_base=seed_base, semente=[seed_base, cfg["familia"], cfg["tentativa"]],
-                reducoes_rho=reducao, tentativas_rejeitadas=rejeitadas, parametros=cfg, variaveis=nvars,
+                tentativas_rejeitadas=rejeitadas, parametros=cfg, variaveis=nvars,
                 n_reservatorios=len(reservs), n_bombas=len(inst["bombas"]),
                 tarifa=dict(ponta_inicio=cfg["tarifa"].get("ponta_inicio", 18), ponta_fim=cfg["tarifa"].get("ponta_fim", 21),
                             fora=float(t.min()), ponta=float(t.max()), razao=round(float(t.max() / t.min()), 3)),
-                reservatorios=caracteriza(cfg, reservs, inst), referencia={})
-    for (a, c), s in sols.items():
-        nv = modelo.niveis(inst, s["x"])
-        bb = modelo.avalia(inst, xbb, a, c)
-        meta["referencia"].setdefault(str(a), {})[c] = dict(
-            f_mip=s["f"], limite_inferior=s["limite_inferior"], limite_lp=s["limite_lp"],
-            provado_otimo=s["provado_otimo"], tempo_mip_s=s["tempo_s"], interrupcoes=s["interrupcoes"],
-            parcela_interrupcoes=s["parcela_inter"] / s["f"],
-            volume_final_sobre_inicial=[round(float(v[-1] / r["vini"]), 4) for v, r in zip(nv, inst["res"])],
-            bang_bang_niveis_ok=bb["niveis_ok"], bang_bang_valido=bb["valida"],
-            bang_bang_deficit_final=bb["deficit_final"], bang_bang_f=bb["f"],
-            solucao=s["x"].tolist())
-    for a in alphas:  # sensibilidade ao cenario: quanto o cenario A encarece a solucao otima
-        ra = meta["referencia"][str(a)]
-        ra["sensibilidade_cenario"] = (ra["A"]["f_mip"] - ra["B"]["f_mip"]) / ra["A"]["f_mip"]
+                reservatorios=caracteriza(cfg, reservs, inst), bang_bang={})
+    for a in alphas:
+        for c in "AB":
+            bb = modelo.avalia(inst, xbb, a, c)
+            meta["bang_bang"].setdefault(str(a), {})[c] = dict(
+                niveis_ok=bb["niveis_ok"], valido=bb["valida"], deficit_final=bb["deficit_final"],
+                f=bb["f"], interrupcoes=bb["interrupcoes"])
     with open(os.path.join(pasta, cfg["id"] + ".meta.json"), "w") as f:
         json.dump(meta, f, indent=1)
     return meta
@@ -190,24 +177,20 @@ def gera(cfg, seed_base, pasta, tempo_mip):
 
 def resumo(metas, pasta):
     cab = ("id eixo descricao variaveis reservatorios bombas ponta razao_tarifa alpha rho pico_cap banda_h pos_inicial "
-           "cv_vazao consumo_na_ponta fA_mip fA_lb fA_provado fB_mip fB_lb fB_provado sens_cenario "
-           "inter_A inter_B bbA_niveis_ok bbA_f bbB_f").split()
+           "cv_vazao consumo_na_ponta inter_bbA inter_bbB bbA_niveis_ok bbA_f bbB_f").split()
     with open(os.path.join(pasta, "suite_resumo.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(cab)
         for m in metas:
             junta = lambda k: ";".join(f"{r[k]:.2f}" for r in m["reservatorios"])
             for a in m["parametros"].get("alphas", [ALPHA]):
-                s = m["referencia"][str(a)]
-                A, B = s["A"], s["B"]
+                A, B = m["bang_bang"][str(a)]["A"], m["bang_bang"][str(a)]["B"]
                 w.writerow([m["id"], m["eixo"], m["descricao"], m["variaveis"], m["n_reservatorios"], m["n_bombas"],
                             f"{m['tarifa']['ponta_inicio']}-{m['tarifa']['ponta_fim'] - 1}h", m["tarifa"]["razao"], a,
                             junta("rho"), junta("pico_consumo_sobre_capacidade"), junta("banda_h"), junta("pos_inicial"),
                             junta("cv_vazao"), junta("consumo_na_ponta"),
-                            f"{A['f_mip']:.6f}", f"{A['limite_inferior']:.6f}", int(A["provado_otimo"]),
-                            f"{B['f_mip']:.6f}", f"{B['limite_inferior']:.6f}", int(B["provado_otimo"]),
-                            f"{s['sensibilidade_cenario']:.3f}", A["interrupcoes"], B["interrupcoes"],
-                            int(A["bang_bang_niveis_ok"]), f"{A['bang_bang_f']:.6f}", f"{B['bang_bang_f']:.6f}"])
+                            A["interrupcoes"], B["interrupcoes"], int(A["niveis_ok"]),
+                            f"{A['f']:.6f}", f"{B['f']:.6f}"])
 
 
 def main():
@@ -217,7 +200,6 @@ def main():
     p.add_argument("--saida", default="Instancia/Gerados")
     p.add_argument("--saida-calibracao", default="Instancia/Calibracao")
     p.add_argument("--seed-base", type=int, default=2026)
-    p.add_argument("--tempo-mip", type=float, default=60, help="limite por reservatorio e cenario (s)")
     p.add_argument("--apenas", nargs="*", help="ids a gerar (padrao: todos)")
     a = p.parse_args()
     suite = json.load(open(a.suite))
@@ -227,11 +209,10 @@ def main():
     for cfg in suite:
         if a.apenas and cfg["id"] not in a.apenas:
             continue
-        m = gera(cfg, a.seed_base, pastas[cfg["conjunto"]], a.tempo_mip)
-        s = m["referencia"][str(cfg.get("alphas", [ALPHA])[0])]
-        print(f"{m['id']}: {m['variaveis']:3d} vars  fA*={s['A']['f_mip']:.5f} (otimo={s['A']['provado_otimo']})  "
-              f"fB*={s['B']['f_mip']:.5f} (otimo={s['B']['provado_otimo']})  sens={s['sensibilidade_cenario']:.1%}  "
-              f"BB(A) niveis_ok={s['A']['bang_bang_niveis_ok']} fBB={s['A']['bang_bang_f']:.4f}  red={m['reducoes_rho']}", flush=True)
+        m = gera(cfg, a.seed_base, pastas[cfg["conjunto"]])
+        s = m["bang_bang"][str(cfg.get("alphas", [ALPHA])[0])]
+        print(f"{m['id']}: {m['variaveis']:3d} vars  BB(A) niveis_ok={s['A']['niveis_ok']} fBB(A)={s['A']['f']:.4f} "
+              f"fBB(B)={s['B']['f']:.4f}", flush=True)
     for conj, pasta in pastas.items():
         metas = [json.load(open(os.path.join(pasta, c["id"] + ".meta.json"))) for c in suite
                  if c["conjunto"] == conj and os.path.exists(os.path.join(pasta, c["id"] + ".meta.json"))]
