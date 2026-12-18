@@ -52,8 +52,6 @@ https://github.com/joao-seabra/schedulingPumps.git
 │   ├── interfaces/                 # menus
 │   └── utilitarios/                # aleatório, cronômetro, validação
 ├── irace/                          # calibração: main_irace.cpp, parameters_*.txt, scripts
-├── rodar_experimentos.sh           # pipeline do artigo: cenários A e B, análise e irace
-├── gerar_tabelas_paper.py          # tabelas LaTeX do artigo a partir de resultados_paper/
 ├── ferramentas/gerador/            # gerador de instâncias artificiais (ver README próprio)
 └── experimentos/                   # execução em lote e análise estatística (ver README próprio)
 ```
@@ -281,12 +279,7 @@ Execução direta de uma configuração:
 | Instância | G01 | G02 | G03 | G05 | G06 | G09 | G10 | G11 | G12 | G14 |
 | Reservatórios / bombas | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 4 | 1 / 2 | 1 / 5 | 2 / 6 | 3 / 8 | 4 / 12 |
 
-O pipeline completo está em `rodar_experimentos.sh` (veja `experimentos/README.md`), e `gerar_tabelas_paper.py` gera as tabelas LaTeX a partir de `resultados_paper/`:
 
-```bash
-INSTANCIAS="G01 G02 G03 G05 G06 G09 G10 G11 G12 G14" bash rodar_experimentos.sh
-python3 gerar_tabelas_paper.py resultados_paper tabelas_resultados.tex
-```
 
 A pasta `experimentos/` contém o pipeline de comparação entre os métodos (`SA`, `ILS`, `TABU`, `BRKGA`, `IG` e suas versões `_pr`) nas instâncias G01–G13 (padrão do perfil `completo`):
 
