@@ -30,7 +30,7 @@ G14 4 reservatórios, 12 bombas (288, opcional).
 
 ## Observações
 
-- O gerador **não verifica viabilidade** (antes, um MIP detectava instâncias inviáveis e reduzia o consumo em 3% por vez). As instâncias versionadas já foram validadas, e nenhuma precisou de redução. Se criar uma instância nova no `suite.json`, confira com `runner.cpp` (BT/BTPR) que as soluções encontradas são viáveis.
+- O gerador **não verifica viabilidade** . As instâncias versionadas já foram validadas, e nenhuma precisou de redução. Se criar uma instância nova no `suite.json`, confira com `runner.cpp` (BT/BTPR) que as soluções encontradas são viáveis.
 - O Bang-Bang é inválido (viola `vmin`/`vmax`) em G08, G12 e G14 no cenário A, e em C02 e C03; `exigir_bb_invalido` força isso em G12. G09 é uma âncora fácil.
 - Edite `suite.json` para mudar qualquer instância (`tentativa` re-sorteia; mesma `familia` = mesmas bombas e ruído).
 - `runner.cpp` roda BT/BTPR para conferir dificuldade (compile com os fontes de `src/`).
